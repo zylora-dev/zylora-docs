@@ -1,0 +1,9 @@
+# Older URLs still linked from the website, emails, CLI and schemas.
+/quickstart*        /docs/getting-started/quickstart/   301
+/sdks/python*       /docs/sdk/python/                   301
+/sdks/typescript*   /docs/sdk/typescript/               301
+/api*               /docs/api/                          301
+/cli*               /docs/cli/                          301
+/gpu-types*         /docs/concepts/gpu-types/           301
+/troubleshooting*   /docs/                              302
+/guides/custom-domains*  /docs/                         302
