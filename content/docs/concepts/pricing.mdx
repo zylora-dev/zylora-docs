@@ -5,9 +5,11 @@ description: How Zylora billing works — GPU-milliseconds, credits, and plans.
 
 ## How You're Billed
 
-Zylora charges for GPU compute time in **milliseconds** — from the moment your function starts executing to the moment it returns. You never pay for idle time.
+Zylora charges for GPU time your function actually runs, from the moment it starts executing to the moment it returns. Time spent booting a GPU (a cold start) and idle time are not billed.
 
-**Cost = (GPU rate per second) × (execution time in ms) / 1000**
+Runs are billed in whole seconds, rounded up, with a minimum of 1 second (5 seconds on the Free plan).
+
+**Cost = (GPU rate per second) × (billed seconds)**
 
 All billing is in integer cents internally. Displayed as dollars in the dashboard.
 
@@ -37,6 +39,7 @@ Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 | GPUs | L4 | + T4, L40S, RTX 4090 | + A100, H100 | All |
 | Longest run | 5 min | 30 min | 60 min | 60 min |
 | Simultaneous runs | 1 | 5 | 20 | 100 |
+| Daily limits | 300 runs, 25 cold starts, 1 h of GPU time | None | None | None |
 | Warm GPUs (`min_instances`) | 0 | 1 | 3 | 10 |
 | Your own image or Dockerfile | No | Yes | Yes | Yes |
 | GPU discount | None | None | 10% | 15% to start |
@@ -44,8 +47,9 @@ Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 
 ## Credits
 
-- Credits are deducted per invocation, per millisecond of GPU time
+- Credits are deducted per invocation for the GPU seconds it ran
 - Free plan credits are topped up to $5 at the start of each month. They do not stack
+- Free plan daily limits reset at 00:00 UTC. When you reach one, the run is refused with a `tier_limit` error that names the limit; upgrade to Hacker to remove them
 - You can add credits at any time from the Billing page in the dashboard
 - Warm capacity (`min_instances`) is billed per minute while it is held
 
