@@ -2,6 +2,7 @@
   "title": "Guides",
   "pages": [
     "deploy-function",
+    "run-llama-cpp",
     "streaming-llm",
     "batch-processing",
     "custom-docker",
