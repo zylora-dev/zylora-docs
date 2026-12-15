@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check docs claims
+        run: pnpm run check:claims
+
       - name: Build
         run: pnpm run build
 

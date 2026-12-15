@@ -1,0 +1,49 @@
+---
+title: Which mode should I use?
+description: Function, container or Dockerfile — pick the one that matches what you are deploying.
+---
+
+`zy deploy` supports three modes. They differ in what you bring and what Zylora does for you.
+
+| | Function | Container | Dockerfile |
+|---|---|---|---|
+| You bring | A Python file and `requirements.txt` | A public image | A project with a Dockerfile |
+| Build | None (your code is loaded onto a ready GPU image) | None (image runs as-is) | Built for you on a build machine |
+| Good for | Models and pipelines in Python | A server that already exists, such as llama.cpp | System packages or a custom server |
+| Cold start | about 70 s | 1 to 2 min | about 1 min after the build |
+| Plans | All | Hacker and above | Hacker and above |
+
+## Function mode
+
+Start here if your code is Python. `zy init --name my-fn --gpu l4`, edit `main.py`, `zy deploy`. See
+[Deploy your first function](/docs/guides/deploy-function).
+
+## Container mode
+
+Use it when an image already does the job. The classic case is serving a GGUF model with llama.cpp:
+[Run llama.cpp](/docs/guides/run-llama-cpp). Images must come from an allowed registry (Docker Hub, GHCR, Quay, NVIDIA NGC, Google,
+AWS public, Microsoft).
+
+## Dockerfile mode
+
+Use it when you need system packages or a custom server. Zylora builds your Dockerfile on a throw-away machine and runs the result:
+[Custom Docker](/docs/guides/custom-docker).
+
+## How big a model fits?
+
+A model must fit in the GPU's memory (VRAM), with room for the context.
+
+| GPU | VRAM | Roughly fits |
+|---|---|---|
+| T4 | 16 GB | up to about 14B parameters at Q4 (a 9 GB GGUF) |
+| L4 | 24 GB | up to about 20B at Q4, or 7B at 8-bit |
+| L40S | 48 GB | up to about 34B at Q4 |
+| A100 80 GB, H100 | 80 GB | 70B at Q4 |
+
+Measured on a T4: a 14B Q4 model runs at about 15 tokens per second. Bigger models need bigger GPUs, and bigger GPUs need a paid plan.
+
+## Free plan questions
+
+- **Which GPUs?** T4 and L4.
+- **How long can a run be?** 5 minutes, one at a time, up to 3 functions.
+- **Can I use my own image?** Not on Free. Upgrade to Hacker for container and Dockerfile modes and the model cache.

@@ -12,64 +12,34 @@ description: Run a function over a list of inputs in parallel using .map().
 ```python
 import zylora
 
-@zylora.function(gpu="L4", memory_gb=24)
-def embed(text: str) -> list[float]:
-    from sentence_transformers import SentenceTransformer
-    model = SentenceTransformer("all-MiniLM-L6-v2")
-    return model.encode(text).tolist()
+client = zylora.Zylora()
+texts = ["The quick brown fox", "Serverless GPU compute", "Zylora is fast"]
 
-
-if __name__ == "__main__":
-    texts = [
-        "The quick brown fox",
-        "Serverless GPU compute",
-        "Zylora is fast",
-    ]
-
-    # Runs all 3 in parallel — each on its own GPU instance
-    embeddings = embed.map(texts)
-    print(embeddings)  # list of 3 embedding vectors
+batch = client.batch("embed", [{"text": t} for t in texts], concurrency=3)
+print(batch.succeeded, "ok,", batch.failed, "failed, cost", batch.total_cost_cents, "cents")
+for item in batch.results:
+    print(item.index, item.status, item.output)
 ```
 
 ## TypeScript
 
 ```typescript
-import { ZyloraClient } from "@zylora/sdk";
+import { Zylora } from "@zylora/sdk";
 
-const client = new ZyloraClient({ apiKey: process.env.ZYLORA_API_KEY });
-
+const zy = new Zylora({ apiKey: process.env.ZYLORA_API_KEY });
 const texts = ["The quick brown fox", "Serverless GPU compute", "Zylora is fast"];
 
-const results = await client.map("my-org/embed", {
-  inputs: texts.map((text) => ({ text })),
-});
-
-console.log(results); // [{ output: [...] }, { output: [...] }, { output: [...] }]
+const batch = await zy.batch("embed", texts.map((text) => ({ text })), { concurrency: 3 });
+for (const item of batch.results) {
+  console.log(item.index, item.status, item.output, item.error);
+}
 ```
 
 ## Error Handling
 
-By default, `.map()` collects errors per-item without short-circuiting:
+A failed item does not stop the batch. Each result has a `status` (`completed` or `failed`) and an `error` message for failed items.
 
-```python
-results = embed.map(texts, on_error="collect")
+## Limits
 
-for i, result in enumerate(results):
-    if result.error:
-        print(f"Item {i} failed: {result.error}")
-    else:
-        print(f"Item {i}: {result.output[:5]}...")
-```
-
-## Concurrency Limits
-
-Concurrency is determined by your plan's concurrent instance limit. For large batches, items are queued and processed as workers become available.
-
-| Plan | Max Concurrent Instances |
-|---|---|
-| Dev | 5 |
-| Pro | 50 |
-| Scale | 500 |
-| Enterprise | Custom |
-
-See [Pricing](/docs/concepts/pricing) for full plan details.
+A batch takes up to 1000 inputs and `concurrency` is 1 to 100. How many items really run at once is also limited by your plan's
+simultaneous runs (Free 1, Hacker 5, Team 20) and by the GPUs available. See [Pricing](/docs/concepts/pricing).

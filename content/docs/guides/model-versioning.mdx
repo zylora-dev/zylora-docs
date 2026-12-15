@@ -1,75 +1,33 @@
 ---
-title: Model Versioning & A/B Testing
-description: Deploy multiple versions of a function and split traffic between them.
+title: Versions and rollback
+description: Every deploy creates a version. List them and roll back.
 ---
 
 ## Overview
 
-Every deploy creates a new version. Versions are immutable — you can roll back, pin, or split traffic between them at any time.
+Every `zy deploy` creates a new version of the function. Versions are immutable, and the newest successful one is active.
 
-## Listing Versions
-
-```bash
-zylora versions my-org/llama-inference
-```
-
-```
-VERSION   CREATED           STATUS    TRAFFIC
-v3        2 minutes ago     active    100%
-v2        3 hours ago       inactive  0%
-v1        yesterday         inactive  0%
-```
-
-## Rolling Back
+## List versions
 
 ```bash
-zylora rollback my-org/llama-inference --version v2
+zy deployments list hello
 ```
 
-## Pinning Invocations to a Version
-
-```python
-result = client.invoke("my-org/llama-inference", version="v2", input={...})
-```
-
-## A/B Testing (Traffic Splitting)
-
-Split traffic between versions to compare latency, quality, or cost:
+## Roll back
 
 ```bash
-zylora traffic set my-org/llama-inference \
-  --version v3 --weight 80 \
-  --version v2 --weight 20
+zy deployments rollback hello --to 2
 ```
 
-```
-VERSION   TRAFFIC
-v3        80%
-v2        20%
-```
+Rolling back makes version 2 the active one again. Runs that are already in progress finish on the version they started on.
 
-Each invocation is routed probabilistically. Invocation logs record which version was used.
-
-## Canary Deployments
-
-Deploy a new version to a small percentage before promoting:
+## Build output
 
 ```bash
-# Deploy v4 — auto-assigned 0% traffic
-zylora deploy inference.py
-
-# Canary: 10% live traffic
-zylora traffic set my-org/llama-inference --version v4 --weight 10 --version v3 --weight 90
-
-# Promote when confident
-zylora traffic set my-org/llama-inference --version v4 --weight 100
+zy deployments logs <deployment-id>
+zy logs hello --build        # the newest deployment
 ```
 
-## Version Metadata
-
-Tag versions for easier management:
-
-```bash
-zylora deploy inference.py --tag "llama3-8b-baseline"
-zylora invoke my-org/llama-inference --tag "llama3-8b-baseline" --input '{...}'
-```
+<Callout type="info">
+Traffic splitting between versions, canary releases and version tags are not available yet.
+</Callout>

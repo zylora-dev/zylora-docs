@@ -1,182 +1,119 @@
 ---
 title: CLI Reference
-description: All Zylora CLI commands with examples.
+description: Every `zy` command, as shipped.
 ---
 
 ## Installation
+
+Download a binary from the [releases page](https://github.com/zylora-dev/zylora-cli/releases), or build it:
 
 ```bash
 cargo install --git https://github.com/zylora-dev/zylora-cli --bin zy
 ```
 
-The CLI command is `zy`.
+Run `zy --help` or `zy <command> --help` for the full text of any command.
 
-## Global Flags
+## Global flags
 
 | Flag | Description |
 |---|---|
-| `--api-key <key>` | Override the API key for this command |
-| `--org <slug>` | Override the active organization |
-| `--json` | Output as JSON (machine-readable) |
-| `--help` | Show help |
+| `--output <table\|json\|yaml>` | Output format (default `table`) |
+| `--yes`, `-y` | Skip confirmation prompts (CI) |
+| `--no-color` | Disable colors (or set `NO_COLOR=1`) |
+
+## Environment
+
+| Variable | Description |
+|---|---|
+| `ZYLORA_API_KEY` or `ZYLORA_TOKEN` | Credentials, instead of `zy login` (CI) |
+| `ZYLORA_API_URL` | API base URL |
 
 ---
 
-## Auth
+## Account
 
-### `zy login`
+| Command | What it does |
+|---|---|
+| `zy login` | Sign in through your browser |
+| `zy logout` | Remove the stored token |
+| `zy whoami` | Show your user and plan |
+| `zy org list` / `zy org switch <slug>` | List organizations or switch the active one |
+| `zy auth token` | Print the current token (for CI piping) |
 
-Open browser and authenticate via OAuth.
+## Create and check a project
 
-```bash
-zy login
-```
-
-### `zy logout`
-
-Remove stored credentials.
-
-```bash
-zy logout
-```
-
----
-
-## Config
-
-### `zy config set`
+### `zy init`
 
 ```bash
-zy config set org <slug>
-zy config set api-url <url>
+zy init --name hello --gpu l4                                   # Python function (main.py)
+zy init --name llm --gpu l4 --image ghcr.io/ggml-org/llama.cpp:server-cuda --port 8080   # container mode
+zy init --name app --gpu l4 --dockerfile                         # Dockerfile mode
 ```
 
-### `zy config get`
+Options: `--name`, `--gpu` (default `t4`), `--entry-point` (default `main:handler`), `--image`, `--dockerfile`, `--port`.
 
-```bash
-zy config get
-```
+### `zy doctor`
 
----
+Checks your login, `zylora.toml`, the entry point or Dockerfile, and whether your plan includes the GPU, timeout and deploy mode you
+asked for. Run it before `zy deploy` when something does not work.
 
-## Functions
+## Deploy and run
 
 ### `zy deploy`
 
-Build and deploy a function.
+Uploads the project and waits until the deployment is active (or prints why it failed).
 
 ```bash
-zy deploy <file.py> [options]
-
-Options:
-  --name <slug>         Override function name (default: file basename)
-  --tag <tag>           Tag this version
-  --dockerfile <path>   Path to custom Dockerfile
-  --no-wait             Return immediately without waiting for build
-  --json                Output deploy result as JSON
+zy deploy [--function <name>] [--gpu <gpu>] [--timeout <seconds>] [--min-instances <n>]
 ```
 
 ### `zy invoke`
 
-Invoke a deployed function.
-
 ```bash
-zy invoke <function> [options]
-
-Options:
-  --input <json>        Input JSON string
-  --input-file <path>   Read input from file
-  --version <v>         Pin to a specific version
-  --stream              Stream output (for streaming functions)
-  --json                Output result as JSON
+zy invoke <function> --input '{"name": "gpu"}'
+echo '{"name": "gpu"}' | zy invoke <function>
+zy invoke <function> --stream
+zy invoke <function> --is-async
 ```
-
-### `zy list`
-
-List functions in the active org.
-
-```bash
-zy list [--json]
-```
-
-### `zy delete`
-
-Delete a function and all its versions.
-
-```bash
-zy delete <function> [--yes]
-```
-
----
-
-## Versions
-
-### `zy versions`
-
-List versions of a function.
-
-```bash
-zy versions <function>
-```
-
-### `zy rollback`
-
-Roll back to a previous version.
-
-```bash
-zy rollback <function> --version <v>
-```
-
-### `zy traffic`
-
-Split traffic between versions.
-
-```bash
-zy traffic set <function> --version <v1> --weight 80 --version <v2> --weight 20
-```
-
----
-
-## Logs
 
 ### `zy logs`
 
 Recent runs of a function: status, duration, cold start and the error message of failed runs.
 
 ```bash
-zy logs <function> [options]
-
-Options:
-  -f, --follow      Keep watching for new runs
-  --since <time>    Only runs since (e.g., 1h, 30m, 2d; default 1h)
-  --level error     Only failed runs
-  --build           Show the newest deployment's build output instead
+zy logs <function> [-f|--follow] [--since 1h] [--level error] [--build]
 ```
 
-### `zy doctor`
+`--build` shows the newest deployment's build output instead.
 
-Checks your login, `zylora.toml`, the entry point or Dockerfile, and whether your plan includes the GPU, timeout and deploy mode
-you asked for. Run it before `zy deploy` when something does not work.
+## Manage functions and versions
 
----
+| Command | What it does |
+|---|---|
+| `zy functions list` | List functions |
+| `zy functions info <function>` | Show one function |
+| `zy functions delete <function>` | Delete a function (soft delete) |
+| `zy deployments list <function>` | Deployment history |
+| `zy deployments logs <deployment-id>` | Build output of a deployment |
+| `zy deployments rollback <function> --to <version>` | Make an earlier version active |
+| `zy metrics <function> [--period 1h\|24h\|7d]` | Latency, errors, runs |
 
 ## Secrets
 
-### `zy secret set`
-
 ```bash
-zy secret set HF_TOKEN=hf_...
-zy secret set --file .env.production
+zy secrets set HF_TOKEN=hf_...
+zy secrets list          # names only; values are never shown
+zy secrets delete HF_TOKEN
 ```
 
-### `zy secret list`
+## Billing
 
-```bash
-zy secret list
-```
+| Command | What it does |
+|---|---|
+| `zy billing status` | Credit balance and settings |
+| `zy billing usage` | Usage for a period |
+| `zy billing budget` | Set a monthly spending cap |
 
-### `zy secret delete`
+## Models
 
-```bash
-zy secret delete HF_TOKEN
-```
+`zy models push | list | versions | promote | download` manage model weights. See `zy models --help`.

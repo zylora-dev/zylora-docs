@@ -10,7 +10,7 @@ Zylora is a serverless GPU runtime designed for enterprise workloads. Functions 
 ```
 ┌─────────────────────────────────────┐
 │           Your Code                 │
-│  @zylora.function / SDK / CLI       │
+│  zy CLI / Python SDK / TypeScript   │
 └──────────────┬──────────────────────┘
                │ HTTPS
 ┌──────────────▼──────────────────────┐
@@ -38,9 +38,11 @@ Zylora is a serverless GPU runtime designed for enterprise workloads. Functions 
 5. **Metering** records billable usage for cost visibility and invoicing.
 6. **Response** returns output with timing and request metadata.
 
-## Performance Strategy
+## How a run starts
 
-Zylora uses multiple warm-path techniques to reduce startup latency and improve p95 response times for repeated workloads. Runtime state is version-aware and safely refreshed on redeploy.
+When no GPU is running for your function, the engine starts a spot GPU VM from a prepared image, loads your code (or your container
+image), waits for it to be healthy, and sends the request to it over an authenticated channel. After the run the VM stays up briefly so
+the next request is fast, then it is shut down. See [Scaling](/docs/concepts/scaling) for the numbers.
 
 ## Provider Abstraction
 

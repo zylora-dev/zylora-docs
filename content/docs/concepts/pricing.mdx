@@ -34,6 +34,11 @@ Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 | Price | $0 | $19/month | $99/seat/month | Custom |
 | GPU credits | $5/month | $19/month included | $99/seat/month included | Custom |
 | Functions | Up to 3 | Unlimited | Unlimited | Unlimited |
+| GPUs | T4, L4 | + L40S, RTX 4090 | + A100, H100 | All |
+| Longest run | 5 min | 30 min | 60 min | 60 min |
+| Simultaneous runs | 1 | 5 | 20 | Custom |
+| Warm GPUs (`min_instances`) | 0 | 1 | 3 | 10 |
+| Your own image or Dockerfile | No | Yes | Yes | Yes |
 | GPU discount | None | None | 10% | 30% |
 | Support | Community | Priority | Dedicated | Dedicated team |
 
@@ -46,11 +51,5 @@ Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 
 ## Spend Controls
 
-Set a monthly or per-function spend cap via the Dashboard or API:
-
-```bash
-# Set a $500/month global cap
-zylora config set spend-cap 50000  # integer cents
-```
-
-When the cap is reached, invocations return a `QuotaExceededError` until the next billing period or until the cap is increased.
+Set a monthly cap in the dashboard under **Billing**. Runs also need enough credits for their estimated cost; when credits run out a run
+returns `insufficient_credits` and nothing is started. Runs that fail because of the platform give their reserved credits back.

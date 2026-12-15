@@ -1,57 +1,47 @@
 ---
 title: Scaling Behavior
-description: How Zylora scales your functions — cold starts, warm instances, and concurrency.
+description: How Zylora scales your functions — cold starts, warm GPUs, and concurrency.
 ---
 
-## Concurrency Model
+## How runs work
 
-Each function invocation runs on its own isolated GPU instance. There are no shared GPU processes between invocations.
+Each run happens on a GPU virtual machine that Zylora starts for you.
 
-- **Cold start**: Provision a new instance, restore VRAM snapshot, execute
-- **Warm instance**: Execute immediately on an already-running instance (rare — Zylora is serverless-first)
+- **Cold start**: no GPU is running for your function, so one is started, your code is loaded, and the run executes.
+- **Warm run**: a GPU that ran your function a moment ago is still up and takes the run immediately.
 
-## Cold Start Latency
+A GPU that stays idle is shut down after a short time, so you pay only for the time your code runs (plus warm capacity if you ask for it).
 
-| Scenario | Latency |
+## Cold start time
+
+Measured on spot T4 and L4 GPUs:
+
+| Case | Typical time |
 |---|---|
-| First deploy (no snapshot) | ~8–15s (image pull + model load) |
-| Subsequent invocations (snapshot exists) | < 250ms |
-| After redeploy (new version) | ~8–15s (new snapshot built on first call) |
+| Function mode, cold | about 70 seconds |
+| Function mode, warm | a few seconds |
+| Container or Dockerfile mode, cold | 1 to 2 minutes; the first start in a region can take several minutes while a model downloads |
+| Dockerfile mode, build (once per deploy) | a few minutes |
 
-VRAM snapshots are built automatically on the first invocation of a new version and cached in Cloudflare R2.
+Cold start time depends on GPU availability. GPUs run on spot capacity, so in a rare stock-out you get `capacity_unavailable` and can
+retry; you are not charged. See [Errors and troubleshooting](/docs/guides/troubleshooting).
 
-## Concurrency Limits
+## Warm capacity
 
-Concurrent instances are capped per plan:
+Set `min_instances` to keep GPUs running so runs skip the cold start. It is billed per second while held and is available on paid plans
+(Hacker 1, Team 3).
 
-| Plan | Max Concurrent |
-|---|---|
-| Dev | 5 |
-| Pro | 50 |
-| Scale | 500 |
-| Enterprise | Custom |
+## Concurrency limits
 
-When the limit is reached, additional requests are queued (up to 30s) before returning a `QuotaExceededError`.
+| Plan | Simultaneous runs | Longest run |
+|---|---|---|
+| Free | 1 | 5 minutes |
+| Hacker | 5 | 30 minutes |
+| Team | 20 | 60 minutes |
+| Enterprise | Custom | 60 minutes |
 
-## Autoscaling
+Beyond the limit a request gets a `tier_limit` error. Your current limits are shown in **Billing → Plan** in the dashboard.
 
-Zylora routes invocations across all available provider capacity. There is no pre-configuration required — concurrency scales automatically up to your plan limit.
+## Isolation
 
-## Keepalive (Coming Soon)
-
-For latency-sensitive workloads, you'll be able to pin a minimum number of warm instances per function. This guarantees sub-10ms dispatch (still not counting model inference time).
-
-```python
-# Future API — not yet available
-@zylora.function(gpu="A100-40GB", min_instances=2)
-def run(prompt: str) -> str:
-    ...
-```
-
-## Instance Isolation
-
-Every invocation gets:
-- A fresh filesystem (ephemeral `/tmp`)
-- Isolated GPU memory (restored from snapshot)
-- A clean network namespace
-- No access to other tenants' instances
+Every function runs in its own container on its own VM, with its own filesystem. Your container cannot reach the cloud metadata service.

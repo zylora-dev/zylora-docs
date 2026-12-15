@@ -1,6 +1,6 @@
 ---
 title: Python SDK
-description: Complete reference for the Zylora Python SDK — decorators, invocation methods, and error types.
+description: Reference for the Zylora Python SDK — client, invoke, stream, batch and error types.
 ---
 
 ## Installation
@@ -11,113 +11,105 @@ pip install zylora
 uv add zylora
 ```
 
-## Client Setup
+The SDK calls functions you have deployed. Deploy with the [CLI](/docs/cli) (`zy deploy`).
+
+## Client
 
 ```python
 import zylora
 
-# Uses ZYLORA_API_KEY env var automatically
-client = zylora.Client()
+# Reads ZYLORA_API_KEY from the environment
+client = zylora.Zylora()
 
-# Explicit key
-client = zylora.Client(api_key="zy_live_...")
+# Or pass it explicitly
+client = zylora.Zylora(api_key="zy_live_...", timeout=900)
 ```
 
-## @zylora.function Decorator
+`timeout` is in seconds (default 900). A cold start takes about a minute, so keep it above 120.
+
+## Invoke
 
 ```python
-@zylora.function(
-    gpu="A100-40GB",        # GPU type
-    memory_gb=40,           # VRAM in GB
-    cpu=4,                  # vCPU count
-    ram_gb=16,              # System RAM in GB
-    timeout_secs=300,       # Max wall time (default: 300)
-    retries=0,              # Auto-retry count (default: 0)
-    secrets=["HF_TOKEN"],   # Inject secrets as env vars
-    dockerfile="./Dockerfile",  # Custom Dockerfile (optional)
-)
-def my_function(input: str) -> str:
+output = client.invoke("hello", {"name": "gpu"})
+print(output)
+```
+
+`invoke` returns what your function returned. The first call after a quiet period starts a GPU (about a minute); see
+[Errors and troubleshooting](/docs/guides/troubleshooting).
+
+Async client methods have an `a` prefix: `await client.ainvoke(...)`, `abatch`, `astream`.
+
+### Stream
+
+```python
+for chunk in client.stream("generate", {"prompt": "Hello"}):
+    print(chunk, end="", flush=True)
+```
+
+### Batch
+
+```python
+batch = client.batch("embed", [{"text": "a"}, {"text": "b"}], concurrency=10)
+print(batch.succeeded, batch.failed, batch.total_cost_cents)
+for item in batch.results:
+    print(item.index, item.status, item.output)
+```
+
+Up to 1000 inputs per call; `concurrency` is 1 to 100.
+
+### Fire and forget
+
+```python
+job = client.invoke_async("hello", {"name": "gpu"})
+print(job.result(timeout=300))
+```
+
+## The `@zylora.fn` decorator
+
+The decorator marks a function so you can call it like a normal function once it is deployed.
+
+```python
+import zylora
+
+@zylora.fn(gpu="l4", timeout=120)
+def embed(text: str) -> list[float]:
     ...
+
+embed.remote("hello")        # runs on a GPU
+embed.map(["a", "b", "c"])   # parallel batch
 ```
 
-### GPU Types
+| Option | Default | Description |
+|---|---|---|
+| `gpu` | required | `t4`, `l4`, `rtx4090`, `l40s`, `a100_40gb`, `a100_80gb`, `h100`. Your plan decides which you can use; see [GPU Types](/docs/concepts/gpu-types). |
+| `timeout` | `300` | Longest run in seconds (Free 300, Hacker 1800, Team 3600). |
+| `min_instances` | `0` | GPUs kept warm (Hacker 1, Team 3). |
+| `max_instances` | `10` | Most GPUs at once. |
+| `concurrency` | `1` | Requests per GPU. |
+| `packages` | none | Extra pip packages. |
 
-See [GPU Types](/docs/concepts/gpu-types) for the full list of available GPU slugs.
+## Errors
 
-## Invocation Methods
-
-### `.remote()` — Async remote call
-
-```python
-# Runs synchronously from the caller's perspective
-result = my_function.remote(prompt="Hello")
-```
-
-### `.invoke()` — Explicit invocation
+Every exception carries `code`, `request_id` and, when there is one, a `hint`.
 
 ```python
-result = client.invoke("my-org/my-function", input={"prompt": "Hello"})
-print(result.output)
-print(result.latency_ms)
-print(result.cost_cents)
-```
-
-### `.stream()` — SSE streaming
-
-```python
-for chunk in client.stream("my-org/generate", input={"prompt": "Hello"}):
-    print(chunk.output, end="", flush=True)
-```
-
-Functions must `yield` strings to support streaming.
-
-### `.map()` — Parallel batch
-
-```python
-results = my_function.map(["input1", "input2", "input3"])
-# Returns list in input order, even if some complete out of order
-```
-
-```python
-# Collect errors per-item without short-circuiting
-results = my_function.map(inputs, on_error="collect")
-for r in results:
-    if r.error:
-        print(r.error)
-```
-
-### `.spawn()` — Fire and forget
-
-```python
-handle = my_function.spawn(prompt="Hello")
-# ... do other work ...
-result = handle.get(timeout=60)  # block until complete
-```
-
-## Error Types
-
-```python
-from zylora.exceptions import (
-    ZyloraError,          # Base class
-    AuthenticationError,  # Invalid/missing API key
-    FunctionNotFoundError,# Function slug doesn't exist
-    InvocationError,      # Function raised an exception
-    TimeoutError,         # Exceeded timeout_secs
-    QuotaExceededError,   # Concurrency or credit limit hit
-    BuildError,           # Docker build failed
+from zylora import (
+    ZyloraError,            # base class
+    AuthenticationError,    # invalid or missing API key
+    InsufficientCreditsError,
+    TierLimitError,         # your plan does not include this (code tier_limit)
+    NoCapacityError,        # no GPU free right now (code capacity_unavailable); retry
+    FunctionError,          # your function raised, or ran out of memory (function_error, oom)
+    ProviderError,          # the run failed to start (bootstrap_failed)
+    ZyloraTimeoutError,     # exceeded timeout
+    BuildError,             # build failed
+    RateLimitError,         # has .retry_after
 )
-```
 
-## Invocation Result
-
-```python
-result = client.invoke("my-org/my-function", input={...})
-
-result.output        # dict — the function's return value
-result.invocation_id # str — UUID v7
-result.latency_ms    # int — end-to-end latency
-result.gpu_ms        # int — time spent on GPU
-result.cost_cents    # int — cost in integer cents (1/100 of a dollar)
-result.version       # str — function version used
-result.gpu_type      # str — GPU that ran the invocation
+try:
+    client.invoke("hello", {})
+except NoCapacityError as e:
+    print(e.hint)
+except ZyloraError as e:
+    print(e.code, e.request_id)
 ```
