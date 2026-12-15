@@ -5,75 +5,75 @@ description: A step-by-step walkthrough of building, deploying, and invoking a G
 
 ## Overview
 
-A Zylora function is a Python function decorated with `@zylora.fn`. When deployed, it runs inside a Docker container with GPU access on Zylora's infrastructure.
+A Zylora function is a Python function that Zylora runs on a GPU when you call it. You deploy a project directory with the `zy` CLI.
+There is nothing to build on your machine and no Docker is needed. (To run a ready-made image or your own Dockerfile instead, see
+[Which mode should I use?](/docs/guides/which-mode).)
 
-## Step 1: Define the Function
+## Step 1: Create the project
+
+```bash
+mkdir transcribe && cd transcribe
+zy init --name transcribe --gpu l4
+```
+
+This writes `zylora.toml` and a starter `main.py`. Replace `main.py` with your function:
 
 ```python
-# whisper_transcribe.py
-import zylora
-
-@zylora.fn(
-    gpu="l4",
-    timeout=120,
-)
-def transcribe(audio_url: str) -> dict:
-    import whisper
+# main.py
+def handler(audio_url: str) -> dict:
     import urllib.request
+    import whisper
 
-    model = whisper.load_model("base")
     urllib.request.urlretrieve(audio_url, "/tmp/audio.mp3")
+    model = whisper.load_model("base")
     result = model.transcribe("/tmp/audio.mp3")
     return {"text": result["text"], "language": result["language"]}
 ```
 
-### Decorator Options
+Arguments come from the JSON you send; the return value comes back as JSON.
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `gpu` | `str` | required | GPU type, such as `t4` or `l4`. See [GPU Types](/docs/concepts/gpu-types) |
-| `timeout` | `int` | `300` | Max invocation wall time in seconds |
+### Settings in `zylora.toml`
 
-## Step 2: Add Dependencies
+| Setting | Default | Description |
+|---|---|---|
+| `entry_point` | `main:handler` | `module:function` to call |
+| `gpu_type` | `l4` | `l4` on every plan; `t4` and, on paid plans, `rtx4090`, `l40s`, `a100_40gb`, `a100_80gb`, `h100`. See [GPU Types](/docs/concepts/gpu-types) |
+| `timeout_seconds` | `300` | Longest run (Free 300, Hacker 1800, Team 3600) |
+| `min_instances` | `0` | GPUs kept warm (paid plans) |
+| `max_instances` | `10` | Most GPUs at once |
 
-Create `requirements.txt` next to your function:
+## Step 2: Add dependencies
+
+Put them in a `requirements.txt` next to `main.py`:
 
 ```
 openai-whisper==20231117
 torch==2.2.0
 ```
 
-Or use a `pyproject.toml` with optional dependencies — Zylora auto-detects both.
-
-## Step 3: Deploy
+## Step 3: Check and deploy
 
 ```bash
-zylora deploy whisper_transcribe.py
+zy doctor
+zy deploy
 ```
 
-Watch the build log stream in your terminal:
-
-```
-[1/5] Resolving dependencies...
-[2/5] Building Docker image...
-[3/5] Installing packages (torch, openai-whisper)...
-[4/5] Pushing to registry...
-[5/5] Deploying function...
-✓ my-org/transcribe deployed in 68s
-  Endpoint: https://api.zylora.dev/v1/functions/my-org/transcribe/invoke
-```
+`zy doctor` checks your login, entry point and plan limits. `zy deploy` uploads the project and waits until the deployment is active; if
+the deployment fails it prints the reason.
 
 ## Step 4: Invoke
 
 ```bash
-zylora invoke my-org/transcribe \
-  --input '{"audio_url": "https://example.com/recording.mp3"}'
+zy invoke transcribe --input '{"audio_url": "https://example.com/recording.mp3"}'
 ```
 
-## Step 5: Monitor
+The first run starts a GPU and takes about a minute. See [Scaling](/docs/concepts/scaling).
 
-View invocation logs in the [Dashboard](/docs/concepts/architecture) or via CLI:
+## Step 5: Look at what happened
 
 ```bash
-zylora logs my-org/transcribe --tail
+zy logs transcribe          # recent runs with status, duration and errors
+zy logs transcribe --build  # the newest deployment's build output
 ```
+
+See [Errors and troubleshooting](/docs/guides/troubleshooting) if a run fails.

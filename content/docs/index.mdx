@@ -8,35 +8,35 @@ description: Zylora is a serverless GPU runtime. Deploy ML models as functions, 
 Zylora lets you deploy any Python ML function as a serverless GPU endpoint in minutes — no infrastructure to manage, no idle costs.
 
 ```python
-import zylora
-
-@zylora.function(gpu="A100", memory_gb=40)
-def run_inference(prompt: str) -> str:
-    import torch
+# main.py — any Python function works
+def handler(prompt: str) -> dict:
     from transformers import pipeline
-    pipe = pipeline("text-generation", model="meta-llama/Llama-3-8B")
-    return pipe(prompt)[0]["generated_text"]
+    pipe = pipeline("text-generation", model="gpt2", device=0)
+    return {"text": pipe(prompt, max_new_tokens=50)[0]["generated_text"]}
+```
+
+```bash
+zy init --name chat --gpu l4
+zy deploy
+zy invoke chat --input '{"prompt": "Once upon a time"}'
 ```
 
 Call it from anywhere:
 
 ```typescript
-import { ZyloraClient } from "@zylora/sdk";
+import { Zylora } from "@zylora/sdk";
 
-const client = new ZyloraClient({ apiKey: process.env.ZYLORA_API_KEY });
-const result = await client.invoke("my-org/llama-inference", {
-  input: { prompt: "Explain transformers in one sentence." },
-});
+const zy = new Zylora({ apiKey: process.env.ZYLORA_API_KEY });
+const result = await zy.invoke("chat", { prompt: "Explain transformers in one sentence." });
 ```
 
 ## Key Features
 
-- **Cold start < 250ms** — VRAM snapshots restore GPU state instantly
-- **Any GPU** — A100, H100, RTX 4090, L40S and more
-- **Pay per millisecond** — no reserved instances, no minimums
-- **Any framework** — PyTorch, JAX, TensorFlow, ONNX
-- **Streaming** — SSE streaming for LLM token-by-token output
-- **Batch** — `.map()` for parallel batch jobs
+- **Three ways to deploy** — a Python function, a ready-made container image (such as llama.cpp), or your own Dockerfile
+- **Pay for GPU time** — billed per second of execution, no reserved instances
+- **GPUs** — L4 on every plan; T4, L40S and RTX 4090 from Hacker; A100 and H100 on Team and above
+- **Scale to zero** — a GPU starts when you call. The first call takes about a minute, then runs are fast while the GPU is warm. Keep GPUs warm with `min_instances` on paid plans
+- **SDKs** — Python and TypeScript, plus the `zy` CLI
 
 ## Quick Links
 

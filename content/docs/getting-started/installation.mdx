@@ -8,7 +8,7 @@ description: Install the Zylora CLI, Python SDK, and TypeScript SDK.
 The Zylora CLI is the primary way to deploy and manage functions.
 
 ```bash
-# Install Rust CLI binary (`zy`)
+# Download a binary from https://github.com/zylora-dev/zylora-cli/releases, or build it:
 cargo install --git https://github.com/zylora-dev/zylora-cli --bin zy
 
 # Verify
@@ -21,9 +21,8 @@ zy --version
 
 | Variable | Description |
 |---|---|
-| `ZYLORA_API_KEY` | API key — overrides config file |
-| `ZYLORA_ORG` | Default organization slug |
-| `ZYLORA_API_URL` | Override API base URL (for self-hosted) |
+| `ZYLORA_API_KEY` or `ZYLORA_TOKEN` | Credentials — override the config file (CI) |
+| `ZYLORA_API_URL` | Override the API base URL |
 
 ### Config File
 
@@ -31,8 +30,7 @@ The CLI stores credentials in `~/.zylora/config.toml`:
 
 ```toml
 [auth]
-api_key = "zy_live_..."
-org = "my-org"
+token = "..."
 ```
 
 ## Python SDK
@@ -65,15 +63,4 @@ npm install @zylora/sdk
 
 ## Docker
 
-If you're deploying with a custom Docker image, the Zylora runner is available as a base image:
-
-```dockerfile
-FROM ghcr.io/zylora-dev/runner:latest
-
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-
-COPY . .
-```
-
-See [Custom Docker Images](/docs/guides/custom-docker) for the full guide.
+You do not need Docker to deploy. If you want your own image, see [Custom Docker](/docs/guides/custom-docker) (Dockerfile mode) and [Which mode should I use?](/docs/guides/which-mode).

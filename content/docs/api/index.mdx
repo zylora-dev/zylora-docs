@@ -38,37 +38,36 @@ Authorization: Bearer zy_live_...
 
 | Method | Path | Description |
 |---|---|---|
+| `POST` | `/v1/functions/{id}/deploy` | Deploy (multipart upload; modes function, container, dockerfile) |
 | `GET` | `/v1/functions/{id}/deployments` | List deployments/versions |
+| `GET` | `/v1/functions/{id}/logs` | Recent runs with status and errors |
 | `GET` | `/v1/deployments/{id}` | Get deployment |
-| `GET` | `/v1/deployments/{id}/logs` | Stream build logs (SSE) |
+| `GET` | `/v1/deployments/{id}/logs` | Build output (or the failure reason) |
 
 ### Billing
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/v1/billing/balance` | Credit balance |
+| `GET` | `/v1/billing/credits` | Credit balance |
+| `GET` | `/v1/billing/plan` | Current plan, price and plan limits |
 | `GET` | `/v1/billing/usage` | Usage summary |
-| `GET` | `/v1/billing/invoices` | Invoice list |
-
-### GPU Pricing
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/v1/gpu-types` | List GPU types with live pricing |
 
 ## Error Format
 
-All errors return:
+All errors return a stable `code`, a `message`, a `request_id` and, when useful, a `hint`:
 
 ```json
 {
   "error": {
-    "code": "function_not_found",
-    "message": "Function 'my-org/missing' does not exist.",
+    "code": "tier_limit",
+    "message": "h100 is not included in the hacker plan. Upgrade to Team or choose a GPU your plan includes.",
+    "hint": "See your plan limits in the dashboard (Billing > Plan) or upgrade.",
     "request_id": "01966d9c-3b2b-7000-b3a5-4f2e1d8c9a7b"
   }
 }
 ```
+
+The codes are listed in [Errors and troubleshooting](/docs/guides/troubleshooting).
 
 ## Rate Limits
 
@@ -81,6 +80,4 @@ X-RateLimit-Reset: 1744480800
 X-Request-Id: 01966d9c-3b2b-7000-b3a5-4f2e1d8c9a7b
 ```
 
-<Callout type="info">
-The interactive API reference (Scalar) will be available at [api.zylora.dev/docs](https://api.zylora.dev/docs).
-</Callout>
+The OpenAPI 3.1 spec is the source of truth: `contracts/openapi/zylora.yaml` in the Zylora repository.

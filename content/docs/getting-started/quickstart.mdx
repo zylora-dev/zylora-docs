@@ -10,12 +10,13 @@ description: Deploy your first GPU function in under 5 minutes.
 
 ## 1. Install the CLI
 
+Download the `zy` binary for your system from the [releases page](https://github.com/zylora-dev/zylora-cli/releases), or build it:
+
 ```bash
-# Install Rust CLI binary from source repo
 cargo install --git https://github.com/zylora-dev/zylora-cli --bin zy
 ```
 
-> `pip install zylora` installs the Python SDK only (importable module), not the CLI binary.
+> `pip install zylora` installs the Python SDK only, not the CLI.
 
 ## 2. Log in
 
@@ -23,66 +24,71 @@ cargo install --git https://github.com/zylora-dev/zylora-cli --bin zy
 zy login
 ```
 
-This opens your browser and authenticates via your Zylora account. Your API key is stored in `~/.zylora/config.toml`.
+This opens your browser and signs you in. Your token is stored in `~/.zylora/config.toml`.
 
-## 3. Write a function
-
-Create `inference.py`:
-
-```python
-import zylora
-
-@zylora.function(gpu="A100-40GB", memory_gb=40)
-def run(prompt: str) -> dict:
-    from transformers import pipeline
-    pipe = pipeline("text-generation", model="gpt2")
-    output = pipe(prompt, max_new_tokens=100)
-    return {"text": output[0]["generated_text"]}
-```
-
-## 4. Deploy
+## 3. Create a project
 
 ```bash
-zy deploy inference.py
+mkdir hello && cd hello
+zy init --name hello --gpu l4
 ```
 
-Zylora builds a Docker image, pushes it to the registry, and returns a live endpoint URL:
+This writes `zylora.toml` and a starter `main.py`:
+
+```python
+def handler(name: str = "world") -> dict:
+    return {"hello": name}
+```
+
+Any Python function works. Its arguments come from the JSON you send and its return value comes back as JSON. Add libraries to a
+`requirements.txt` next to it.
+
+## 4. Check, then deploy
+
+```bash
+zy doctor     # checks your login, entry point and plan limits
+zy deploy
+```
+
+`zy deploy` uploads your project (no Docker needed on your machine) and waits until the deployment is active:
 
 ```
-✓ Built image in 42s
-✓ Pushed to registry
-✓ Deployed as: my-org/run
-  Endpoint: https://api.zylora.dev/v1/functions/my-org/run/invoke
+  status: queued
+  status: active
+✓ Deployed hello v1
 ```
 
 ## 5. Invoke
 
-**From the CLI:**
-
 ```bash
-zy invoke my-org/run --input '{"prompt": "Once upon a time"}'
+zy invoke hello --input '{"name": "gpu"}'
 ```
 
-**From Python:**
+The first run starts a GPU for you: expect **about a minute** for that cold start. Runs while the GPU is warm take a few seconds. If
+something goes wrong, see [Errors and troubleshooting](/docs/guides/troubleshooting).
+
+**From Python** (`pip install zylora`):
 
 ```python
 import zylora
 
-result = zylora.run.remote(prompt="Once upon a time")
-print(result["text"])
+client = zylora.Zylora(api_key="zy_...")
+print(client.invoke("hello", {"name": "gpu"}))
 ```
 
-**From TypeScript:**
+**From TypeScript** (`@zylora/sdk`):
 
 ```typescript
-import { ZyloraClient } from "@zylora/sdk";
+import { Zylora } from "@zylora/sdk";
 
-const client = new ZyloraClient({ apiKey: process.env.ZYLORA_API_KEY });
-const result = await client.invoke("my-org/run", {
-  input: { prompt: "Once upon a time" },
-});
-console.log(result.output.text);
+const zy = new Zylora({ apiKey: process.env.ZYLORA_API_KEY });
+console.log(await zy.invoke("hello", { name: "gpu" }));
 ```
+
+## What else can I deploy?
+
+The same `zy deploy` also runs a ready-made image (for example llama.cpp for a GGUF model) or your own Dockerfile. See
+[Which mode should I use?](/docs/guides/which-mode).
 
 ## Next Steps
 

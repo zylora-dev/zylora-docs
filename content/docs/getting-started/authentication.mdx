@@ -28,16 +28,16 @@ export ZYLORA_API_KEY=zy_live_...
 ```python
 import zylora
 
-client = zylora.Client(api_key="zy_live_...")
+client = zylora.Zylora(api_key="zy_live_...")
 ```
 
 **TypeScript SDK:**
 
 ```typescript
-import { ZyloraClient } from "@zylora/sdk";
+import { Zylora } from "@zylora/sdk";
 
-const client = new ZyloraClient({
-  apiKey: process.env.ZYLORA_API_KEY!,
+const zy = new Zylora({
+  apiKey: process.env.ZYLORA_API_KEY,
 });
 ```
 
@@ -65,7 +65,7 @@ zy logout
 To switch organizations:
 
 ```bash
-zylora config set org <org-slug>
+zy org switch <org-slug>
 ```
 
 ## Key Security

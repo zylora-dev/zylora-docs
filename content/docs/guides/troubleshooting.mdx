@@ -1,0 +1,58 @@
+---
+title: Errors and troubleshooting
+description: What each error code means, what to do about it, and how cold starts behave.
+---
+
+Every error has a stable `code`, a `message`, a `request_id` and, when there is something useful to try, a `hint`.
+
+```json
+{
+  "error": {
+    "code": "tier_limit",
+    "message": "h100 is not included in the hacker plan. Upgrade to Team or choose a GPU your plan includes.",
+    "hint": "See your plan limits in the dashboard (Billing > Plan) or upgrade.",
+    "request_id": "01a27a41-e490-71e0-8a1d-dc08e52a63aa"
+  }
+}
+```
+
+Include the `request_id` when you contact support.
+
+## Error codes
+
+| Code | Meaning | What to do |
+|---|---|---|
+| `capacity_unavailable` | No GPU of that type was free, or Free runs are paused for the day. | Retry in a minute, or pick another GPU. You are not charged. |
+| `tier_limit` | Your plan does not include this GPU, deploy mode, run length, simultaneous runs or daily deploys. | Check **Billing → Plan**, or run `zy doctor`. |
+| `bootstrap_failed` | Your code or image failed to start (bad entry point, missing import, crash on boot). | Fix it and deploy again. `zy doctor` catches a missing entry point before you deploy. |
+| `function_error` | Your function raised an exception. | Run `zy logs <function>` for the message. |
+| `oom` | The run ran out of memory. | Use a bigger GPU or a smaller model. |
+| `timeout` | The run took longer than `timeout_seconds`. | Raise the timeout (up to your plan's limit) or split the work. |
+| `build_failed` | The build of your Dockerfile failed. | `zy logs <function> --build` prints the build output. |
+| `insufficient_credits` | Not enough credits for the run's estimated cost. | Add credits in **Billing → Credits**. |
+
+A run that fails because of the platform (`capacity_unavailable`, `bootstrap_failed`, provider errors) gives the reserved credits back.
+
+## Cold starts
+
+A GPU is started on demand. The first run after a quiet period is a **cold start**; runs while a GPU is already warm are fast.
+What we measured on spot T4/L4 GPUs:
+
+| Case | Typical time |
+|---|---|
+| Function mode, cold | about 70 seconds |
+| Function mode, warm | a few seconds |
+| Container or Dockerfile mode, cold | 1 to 2 minutes (first start in a region can take longer while the model downloads) |
+
+The invoke response tells you what happened: `cold_start` is `true` on a cold start, `cold_start_seconds` is how long the GPU took to
+start, and `estimated_wait_s` repeats it as a hint for how long the next cold start will take. Use `min_instances` (Hacker and above)
+to keep a GPU warm.
+
+## Look at what happened
+
+```bash
+zy doctor                    # checks login, zylora.toml, entry point and plan limits
+zy logs my-function          # recent runs with status, duration and error message
+zy logs my-function -f       # keep watching
+zy logs my-function --build  # the newest deployment's build output
+```
