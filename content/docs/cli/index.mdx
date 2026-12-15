@@ -141,16 +141,22 @@ zy traffic set <function> --version <v1> --weight 80 --version <v2> --weight 20
 
 ### `zy logs`
 
-Stream invocation logs.
+Recent runs of a function: status, duration, cold start and the error message of failed runs.
 
 ```bash
 zy logs <function> [options]
 
 Options:
-  --tail            Follow live logs
-  --since <time>    Show logs since (e.g., 1h, 30m, 2026-04-01)
-  --limit <n>       Number of log lines (default: 100)
+  -f, --follow      Keep watching for new runs
+  --since <time>    Only runs since (e.g., 1h, 30m, 2d; default 1h)
+  --level error     Only failed runs
+  --build           Show the newest deployment's build output instead
 ```
+
+### `zy doctor`
+
+Checks your login, `zylora.toml`, the entry point or Dockerfile, and whether your plan includes the GPU, timeout and deploy mode
+you asked for. Run it before `zy deploy` when something does not work.
 
 ---
 
