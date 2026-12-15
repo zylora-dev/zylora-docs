@@ -13,33 +13,36 @@ All billing is in integer cents internally. Displayed as dollars in the dashboar
 
 ## GPU Rates
 
-| GPU | VRAM | Rate / sec |
-|---|---|---|
-| NVIDIA A10G | 24 GB | $0.00032 |
-| NVIDIA A100 40GB | 40 GB | $0.00098 |
-| NVIDIA A100 80GB | 80 GB | $0.00148 |
-| NVIDIA H100 SXM | 80 GB | $0.00285 |
-| NVIDIA L4 | 24 GB | $0.00024 |
-| NVIDIA L40S | 48 GB | $0.00065 |
-| NVIDIA RTX 4090 | 24 GB | $0.00038 |
+| GPU | VRAM | Rate / sec | Rate / hour |
+|---|---|---|---|
+| NVIDIA T4 | 16 GB | $0.000139 | $0.50 |
+| NVIDIA L4 | 24 GB | $0.000181 | $0.65 |
+| NVIDIA RTX 4090 | 24 GB | $0.000247 | $0.89 |
+| NVIDIA L40S | 48 GB | $0.000414 | $1.49 |
+| NVIDIA A100 40GB | 40 GB | $0.000553 | $1.99 |
+| NVIDIA A100 80GB | 80 GB | $0.000692 | $2.49 |
+| NVIDIA H100 | 80 GB | $0.000969 | $3.49 |
+
+Team plans get a 10% discount on these rates. Enterprise gets 30%.
 
 Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 
 ## Plans
 
-| | Dev | Pro | Scale | Enterprise |
+| | Free | Hacker | Team | Enterprise |
 |---|---|---|---|---|
-| Monthly credit | $10 | $50 | Custom | Custom |
-| Concurrent instances | 5 | 50 | 500 | Unlimited |
-| Cold start SLA | Best effort | < 500ms | < 250ms | < 100ms |
-| Support | Community | Email | Dedicated Slack | Dedicated team |
+| Price | $0 | $19/month | $99/seat/month | Custom |
+| GPU credits | $5/month | $19/month included | $99/seat/month included | Custom |
+| Functions | Up to 3 | Unlimited | Unlimited | Unlimited |
+| GPU discount | None | None | 10% | 30% |
+| Support | Community | Priority | Dedicated | Dedicated team |
 
 ## Credits
 
-- Credits are pre-purchased and deducted per invocation
-- Unused credits roll over month-to-month (no expiry)
-- Auto-recharge available when balance drops below a threshold
-- [Startup program](/docs/concepts/pricing) offers $10,000 in credits
+- Credits are deducted per invocation, per millisecond of GPU time
+- Free plan credits are topped up to $5 at the start of each month. They do not stack
+- You can add credits at any time from the Billing page in the dashboard
+- Warm capacity (`min_instances`) is billed per minute while it is held
 
 ## Spend Controls
 

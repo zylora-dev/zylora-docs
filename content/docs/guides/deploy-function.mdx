@@ -5,7 +5,7 @@ description: A step-by-step walkthrough of building, deploying, and invoking a G
 
 ## Overview
 
-A Zylora function is a Python function decorated with `@zylora.function`. When deployed, it runs inside a Docker container with GPU access on Zylora's infrastructure.
+A Zylora function is a Python function decorated with `@zylora.fn`. When deployed, it runs inside a Docker container with GPU access on Zylora's infrastructure.
 
 ## Step 1: Define the Function
 
@@ -13,10 +13,9 @@ A Zylora function is a Python function decorated with `@zylora.function`. When d
 # whisper_transcribe.py
 import zylora
 
-@zylora.function(
-    gpu="A10G",
-    memory_gb=24,
-    timeout_secs=120,
+@zylora.fn(
+    gpu="l4",
+    timeout=120,
 )
 def transcribe(audio_url: str) -> dict:
     import whisper
@@ -32,13 +31,8 @@ def transcribe(audio_url: str) -> dict:
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `gpu` | `str` | `"A10G"` | GPU type — see [GPU Types](/docs/concepts/gpu-types) |
-| `memory_gb` | `int` | `24` | GPU VRAM in GB |
-| `timeout_secs` | `int` | `300` | Max invocation wall time |
-| `cpu` | `int` | `4` | vCPU count |
-| `ram_gb` | `int` | `16` | System RAM in GB |
-| `retries` | `int` | `0` | Auto-retry on failure |
-| `secrets` | `list[str]` | `[]` | Secrets to inject as env vars |
+| `gpu` | `str` | required | GPU type, such as `t4` or `l4`. See [GPU Types](/docs/concepts/gpu-types) |
+| `timeout` | `int` | `300` | Max invocation wall time in seconds |
 
 ## Step 2: Add Dependencies
 
