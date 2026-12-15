@@ -1,81 +1,60 @@
 ---
-title: Custom Docker Images
-description: Bring your own Dockerfile for full control over your function's environment.
+title: Custom Docker Images (Dockerfile mode)
+description: Bring your own Dockerfile. Zylora builds it, stores it privately and runs it on a GPU.
 ---
 
-## Overview
+Use Dockerfile mode when you need system packages, a specific CUDA/Python stack or a non-Python server. Zylora builds your
+image on a temporary build machine, pushes it to a private registry and runs it exactly like a [container-mode](/docs/guides/run-llama-cpp) function.
 
-By default, Zylora auto-builds a Docker image from your Python file. For complex dependencies (CUDA extensions, custom drivers, non-Python runtimes), you can provide your own `Dockerfile`.
+## 1. Create the project
 
-## Using the Zylora Base Image
+```bash
+zy init --name my-service --gpu l4 --dockerfile
+```
 
-The Zylora runner base image provides:
-- CUDA 12.4 + cuDNN 9
-- Python 3.11
-- The `zy_runner` process supervisor
+This writes `zylora.toml`, a starter `Dockerfile` and `.zyloraignore`:
+
+```toml
+[functions.my-service]
+mode = "dockerfile"
+dockerfile = "Dockerfile"      # path inside the project
+gpu_type = "l4"
+port = 8080                    # port your server listens on
+health_path = "/health"        # must answer 200 when ready
+invoke_path = "/"              # the invoke body is POSTed here
+timeout_seconds = 300
+```
+
+## 2. Write a server
+
+Your image must start an HTTP server on `port`. Anything works: FastAPI, a llama.cpp server, a plain `http.server`.
 
 ```dockerfile
-FROM ghcr.io/zylora-dev/runner:cuda12.4-py311
-
-# Install system deps
-RUN apt-get update && apt-get install -y ffmpeg libsndfile1
-
-# Install Python deps
-COPY requirements.txt .
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY . .
 RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy your function
-COPY inference.py .
+EXPOSE 8080
+CMD ["python", "server.py"]
 ```
 
-## Specifying the Dockerfile
+The GPU is passed into the container; you do not need to install the NVIDIA driver. Base images such as
+`nvidia/cuda:12.4.1-runtime-ubuntu22.04` or `pytorch/pytorch` work.
 
-```python
-import zylora
-
-@zylora.function(
-    gpu="A100-80GB",
-    dockerfile="./Dockerfile",  # relative to the Python file
-)
-def run(prompt: str) -> str:
-    ...
-```
-
-Or via CLI:
+## 3. Deploy and call it
 
 ```bash
-zylora deploy inference.py --dockerfile ./Dockerfile
+zy deploy
+zy invoke my-service --input '{"prompt": "hello"}'
 ```
 
-## Available Base Images
+`zy deploy` shows the build status and, if the build fails, the last lines of the build output.
 
-| Tag | CUDA | Python | Notes |
-|---|---|---|---|
-| `cuda12.4-py311` | 12.4 | 3.11 | Recommended |
-| `cuda12.1-py310` | 12.1 | 3.10 | Stable |
-| `cuda11.8-py310` | 11.8 | 3.10 | Legacy PyTorch |
-| `cpu-py311` | — | 3.11 | No GPU, CPU only |
+## What to know
 
-## Build Cache
-
-Zylora caches Docker layers between deployments. Layers above your `COPY` instructions are rebuilt only when they change.
-
-<Callout type="info">
-Pin your base image tag (e.g., `runner:cuda12.4-py311-2026.04`) for reproducible builds in production.
-</Callout>
-
-## Build Secrets
-
-For private pip registries or model downloads requiring authentication:
-
-```bash
-zylora secret set HF_TOKEN=hf_...
-```
-
-```python
-@zylora.function(gpu="A100-40GB", secrets=["HF_TOKEN"])
-def run(prompt: str) -> str:
-    import os
-    os.environ["HF_TOKEN"]  # available at build + runtime
-    ...
-```
+- **Build limits:** 20 minutes per build, project archive up to 100 MB. Do not put model weights in the project; download them when the server starts, or use `model_cache = true` and write them under `/cache`.
+- **Builds have network access** (`apt`, `pip` work) but no access to Zylora systems. Do not put secrets in a Dockerfile; use `[functions.<name>.env]`.
+- **Legacy builder:** builds use Docker's classic builder, so BuildKit-only syntax (`RUN --mount`, `# syntax=`) is not supported yet.
+- **Cold starts:** the first request after an idle period starts a GPU machine and pulls your image: typically 1–3 minutes, longer for multi-gigabyte images.
+- **Images are private** to your account and pinned by digest per deployment.
