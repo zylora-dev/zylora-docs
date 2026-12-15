@@ -15,7 +15,7 @@ description: Available GPU types on Zylora — specs, VRAM, and use cases.
 | `a100_80gb` | NVIDIA A100 80GB | 80 GB | 70B-class models, heavy training |
 | `h100` | NVIDIA H100 80GB | 80 GB | Fastest inference, training |
 
-Each function uses a single GPU. Slugs are case-insensitive. Which GPUs you can use depends on your plan: **Free** T4 and L4; **Hacker** adds L40S and RTX 4090; **Team and Enterprise** add A100 and H100. A GPU outside your plan returns a `tier_limit` error. Per-second rates are on the [Pricing](/docs/concepts/pricing) page.
+Each function uses a single GPU. Slugs are case-insensitive. Which GPUs you can use depends on your plan: **Free** L4 only; **Hacker** adds T4, L40S and RTX 4090; **Team and Enterprise** add A100 and H100. A GPU outside your plan returns a `tier_limit` error. Per-second rates are on the [Pricing](/docs/concepts/pricing) page.
 
 ## Choosing a GPU
 
