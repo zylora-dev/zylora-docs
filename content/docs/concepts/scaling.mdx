@@ -12,6 +12,17 @@ Each run happens on a GPU instance that Zylora starts for you.
 
 A GPU that stays idle is shut down after a short time, so you pay only for the time your code runs (plus warm capacity if you ask for it).
 
+## Instances and concurrency
+
+Two settings decide how a function spreads its runs. Set them in `zylora.toml` or through the API.
+
+- `max_instances` (default 10): at most this many GPUs run your function at once, counting those still starting. When all are busy, a
+  run waits for a free place, up to your plan's queue wait.
+- `concurrency` (default 1): how many runs one GPU takes at the same time. It applies to container and Dockerfile deployments, up to 64,
+  for servers that handle parallel requests, such as vLLM or llama.cpp. Function mode always runs one at a time.
+
+GPU time shared by runs on one instance is billed once.
+
 ## Cold start time
 
 Measured on spot T4 and L4 GPUs:
@@ -26,12 +37,15 @@ Measured on spot T4 and L4 GPUs:
 Cold start time depends on GPU availability. GPUs run on spot capacity, so in a rare stock-out you get `capacity_unavailable` and can
 retry; you are not charged. See [Errors and troubleshooting](/docs/guides/troubleshooting).
 
+The function logs in the API split each cold start into `provision_ms` (until the machine is running) and `startup_ms` (from then
+until your server answers, which can include the image download and model loading).
+
 ## Warm capacity
 
 Set `min_instances` to keep GPUs running so runs skip the cold start. It is billed per second while held and is available on paid plans
 (Hacker 1, Team 3).
 
-## Concurrency limits
+## Plan limits on simultaneous runs
 
 | Plan | Simultaneous runs | Longest run |
 |---|---|---|

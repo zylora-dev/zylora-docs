@@ -90,3 +90,19 @@ try {
   }
 }
 ```
+
+## Reserved GPUs
+
+`zy.reservations` (SDK 0.3.0) holds GPUs for a day, week or month. It is for Hacker and Team plans where reservations are enabled.
+
+```typescript
+const r = await zy.reservations.create({ gpu_type: "l4", count: 1, term: "day", auto_renew: false }); // charges credits
+await zy.reservations.attach(r.id, "my-function"); // name or ID
+await zy.reservations.list();
+await zy.reservations.update(r.id, { auto_renew: true });
+await zy.reservations.detach(r.id);
+const { refund_cents } = await zy.reservations.cancel(r.id);
+```
+
+`create` and `update` are never retried, so a lost response cannot buy twice: after a network error, check `list()` before trying again.
+See [Pricing](/docs/concepts/pricing) for what a term costs.
