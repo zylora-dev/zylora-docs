@@ -30,6 +30,7 @@ Include the `request_id` when you contact support.
 | `timeout` | The run took longer than `timeout_seconds`. | Raise the timeout (up to your plan's limit) or split the work. |
 | `build_failed` | The build of your Dockerfile failed. | `zy logs <function> --build` prints the build output. |
 | `insufficient_credits` | Not enough credits for the run's estimated cost. | Add credits in **Billing → Credits**. |
+| `spend_cap_reached` | The run's estimated cost would pass your monthly cap. | Raise or remove the cap in **Billing**, or lower `timeout_seconds`. |
 
 A run that fails because of the platform (`capacity_unavailable`, `bootstrap_failed`, provider errors) gives the reserved credits back.
 

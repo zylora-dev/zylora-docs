@@ -24,6 +24,10 @@ Use it when an image already does the job. The classic case is serving a GGUF mo
 [Run llama.cpp](/docs/guides/run-llama-cpp). Images must come from an allowed registry (Docker Hub, GHCR, Quay, NVIDIA NGC, Google,
 AWS public, Microsoft).
 
+Container images normally run on our own GPU machines. vLLM, llama.cpp and Text Embeddings Inference can also run on a second provider,
+where each instance gets its own access token. To allow that for your own server, set `ZY_CONTAINER_AUTH = "token"` in its environment and
+require `Authorization: Bearer $ZY_CONTAINER_TOKEN` on every path that does work.
+
 ## Dockerfile mode
 
 Use it when you need system packages or a custom server. Zylora builds your Dockerfile on a throw-away machine and runs the result:

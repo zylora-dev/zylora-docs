@@ -40,9 +40,9 @@ Zylora is a serverless GPU runtime designed for enterprise workloads. Functions 
 
 ## How a run starts
 
-When no GPU is running for your function, the engine starts a spot GPU VM from a prepared image, loads your code (or your container
-image), waits for it to be healthy, and sends the request to it over an authenticated channel. After the run the VM stays up briefly so
-the next request is fast, then it is shut down. See [Scaling](/docs/concepts/scaling) for the numbers.
+When no GPU is running for your function, the engine starts one (a spot GPU virtual machine, or a GPU pod at a second provider), loads
+your code or container image, waits for it to be healthy, and sends the request over an authenticated channel. After the run the instance
+stays up briefly so the next request is fast, then it is shut down. See [Scaling](/docs/concepts/scaling) for the numbers.
 
 ## Provider Abstraction
 

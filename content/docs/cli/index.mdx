@@ -40,6 +40,16 @@ Run `zy --help` or `zy <command> --help` for the full text of any command.
 | `zy org list` / `zy org switch <slug>` | List organizations or switch the active one |
 | `zy auth token` | Print the current token (for CI piping) |
 
+## Templates
+
+| Command | What it does |
+|---|---|
+| `zy templates list` | List the built-in templates |
+| `zy templates show <id>` | Show a template's GPUs and settings |
+| `zy init --template <id> [--set name=value]` | Create a project from a template |
+
+See [Templates](/docs/guides/templates).
+
 ## Create and check a project
 
 ### `zy init`
@@ -112,7 +122,19 @@ zy secrets delete HF_TOKEN
 |---|---|
 | `zy billing status` | Credit balance and settings |
 | `zy billing usage` | Usage for a period |
-| `zy billing budget` | Set a monthly spending cap |
+
+The monthly spend cap is set in the dashboard under **Billing**. API keys cannot change it, so `zy billing budget` only tells you where to go.
+
+## Reserved GPUs
+
+| Command | What it does |
+|---|---|
+| `zy reservations list` | Your reservations |
+| `zy reservations create --gpu l4 --count 1 --term day` | Reserve GPUs; the first period is charged at once |
+| `zy reservations update <id> [--count n] [--auto-renew true]` | Change size or renewal |
+| `zy reservations cancel <id>` | Cancel and release the GPUs |
+
+Reserved GPUs are being rolled out and may not be open on your account yet.
 
 ## Models
 

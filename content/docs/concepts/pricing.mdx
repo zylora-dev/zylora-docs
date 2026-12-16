@@ -7,7 +7,8 @@ description: How Zylora billing works — GPU-milliseconds, credits, and plans.
 
 Zylora charges for GPU time your function actually runs, from the moment it starts executing to the moment it returns. Time spent booting a GPU (a cold start) and idle time are not billed.
 
-Runs are billed in whole seconds, rounded up, with a minimum of 1 second (5 seconds on the Free plan).
+Runs are billed in whole seconds, rounded up, with a minimum of 1 second (5 seconds on the Free plan). Money is counted in whole cents;
+the fraction of a cent left over from a run is carried to your next one, so a short run is not rounded up to a full cent.
 
 **Cost = (GPU rate per second) × (billed seconds)**
 
@@ -55,5 +56,7 @@ Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 
 ## Spend Controls
 
-Set a monthly cap in the dashboard under **Billing**. Runs also need enough credits for their estimated cost; when credits run out a run
-returns `insufficient_credits` and nothing is started. Runs that fail because of the platform give their reserved credits back.
+Set a monthly cap for your account in the dashboard under **Billing**. It covers runs, warm capacity and reservations, and resets on the 1st (UTC).
+Before a run starts, its worst-case cost (the full timeout) is held against both your credits and the cap; if either is short the run is refused
+with `insufficient_credits` or `spend_cap_reached` and nothing is started. When the run finishes, only what it used is charged. Runs that fail
+because of the platform give the held amount back.

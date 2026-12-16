@@ -44,6 +44,14 @@ Authorization: Bearer zy_live_...
 | `GET` | `/v1/deployments/{id}` | Get deployment |
 | `GET` | `/v1/deployments/{id}/logs` | Build output (or the failure reason) |
 
+### Templates
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/v1/templates` | List templates |
+| `GET` | `/v1/templates/{id}` | Template settings and GPUs |
+| `POST` | `/v1/templates/{id}/deploy` | Create and deploy a function from a template |
+
 ### Billing
 
 | Method | Path | Description |
@@ -51,6 +59,7 @@ Authorization: Bearer zy_live_...
 | `GET` | `/v1/billing/credits` | Credit balance |
 | `GET` | `/v1/billing/plan` | Current plan, price and plan limits |
 | `GET` | `/v1/billing/usage` | Usage summary |
+| `PUT` | `/v1/billing/spend-cap` | Set or remove the monthly cap (signed-in users only) |
 
 ## Error Format
 
