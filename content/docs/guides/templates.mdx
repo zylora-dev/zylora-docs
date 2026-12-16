@@ -1,0 +1,32 @@
+---
+title: Templates
+description: Start from a working project instead of an empty folder.
+---
+
+A template is a complete project you can deploy as it is, then edit. Every template below has been run on a real GPU.
+
+| Template | What you get | Mode | Plans |
+|---|---|---|---|
+| `hello` | A minimal Python function | Function | All |
+| `whisper` | Speech to text with faster-whisper | Function | All |
+| `llama-cpp` | An OpenAI-style server for a GGUF model | Container | Hacker and above |
+| `vllm` | An OpenAI-compatible chat API for a Hugging Face model | Container | Hacker and above |
+| `embeddings` | Text embeddings with Text Embeddings Inference | Container | Hacker and above |
+
+## From the dashboard
+
+Open **Templates**, pick one, adjust its settings and press **Deploy**.
+
+## From the CLI
+
+```bash
+zy templates list
+zy templates show vllm                         # GPUs and settings
+zy init --template vllm --name chat --set model=Qwen/Qwen2.5-1.5B-Instruct
+cd chat && zy deploy
+zy invoke chat --input '{"messages": [{"role": "user", "content": "Say hello"}]}'
+```
+
+`zy init` writes ordinary files (`zylora.toml` and, for Python templates, `main.py` and `requirements.txt`), so you own and can change everything.
+
+Template sources are published at [zylora-dev/templates](https://github.com/zylora-dev/templates).

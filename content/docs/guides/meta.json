@@ -2,6 +2,7 @@
   "title": "Guides",
   "pages": [
     "deploy-function",
+    "templates",
     "which-mode",
     "run-llama-cpp",
     "streaming-llm",

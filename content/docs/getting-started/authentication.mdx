@@ -1,19 +1,13 @@
 ---
 title: Authentication
-description: API keys, CLI login, and team scopes.
+description: API keys and CLI login.
 ---
 
 ## API Keys
 
 All Zylora API requests are authenticated with a bearer token. Create API keys in the [Dashboard → Settings → API Keys](https://app.zylora.dev/settings/api-keys).
 
-### Key Types
-
-| Type | Prefix | Use Case |
-|---|---|---|
-| Live key | `zy_live_...` | Production — full access |
-| Test key | `zy_test_...` | Development — invocations billed but isolated |
-| CI key | `zy_ci_...` | Scoped to deploy-only, no billing write access |
+Keys start with `zy_live_`. A key is shown once, when you create it.
 
 ### Using an API Key
 
@@ -49,11 +43,9 @@ Authorization: Bearer zy_live_...
 
 ## CLI Login
 
-The CLI uses OAuth 2.0 device authorization:
-
 ```bash
 zy login
-# Opens browser → authorizes → stores key in ~/.zylora/config.toml
+# Opens your browser, you approve, and a key is stored in ~/.zylora/config.toml
 ```
 
 To log out:
@@ -76,5 +68,5 @@ Never commit API keys to version control. Use environment variables or a secrets
 
 - Keys are hashed (SHA-256) before storage — Zylora cannot recover a lost key
 - Rotate keys immediately if compromised via the Dashboard
-- CI keys should have the minimum required scope
-- Keys inherit the permissions of the user who created them
+- Use a separate key for CI so you can revoke it on its own
+- A key cannot change your monthly spend cap; that needs a signed-in user in the dashboard

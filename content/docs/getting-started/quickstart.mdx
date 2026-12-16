@@ -33,7 +33,8 @@ mkdir hello && cd hello
 zy init --name hello --gpu l4
 ```
 
-This writes `zylora.toml` and a starter `main.py`:
+This writes `zylora.toml` and a starter `main.py`. To start from something bigger (speech to text, a chat server, embeddings), use a
+[template](/docs/guides/templates).
 
 ```python
 def handler(name: str = "world") -> dict:

@@ -5,7 +5,7 @@ description: How Zylora scales your functions — cold starts, warm GPUs, and co
 
 ## How runs work
 
-Each run happens on a GPU virtual machine that Zylora starts for you.
+Each run happens on a GPU instance that Zylora starts for you.
 
 - **Cold start**: no GPU is running for your function, so one is started, your code is loaded, and the run executes.
 - **Warm run**: a GPU that ran your function a moment ago is still up and takes the run immediately.
