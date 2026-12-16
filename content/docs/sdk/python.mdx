@@ -113,3 +113,19 @@ except NoCapacityError as e:
 except ZyloraError as e:
     print(e.code, e.request_id)
 ```
+
+## Reserved GPUs
+
+`zy.reservations` (SDK 0.3.0) holds GPUs for a day, week or month. It is for Hacker and Team plans where reservations are enabled.
+
+```python
+r = zy.reservations.create(gpu_type="l4", count=1, term="day", auto_renew=False)  # charges credits
+zy.reservations.attach(r.id, "my-function")   # name or ID
+zy.reservations.list()
+zy.reservations.update(r.id, auto_renew=True)
+zy.reservations.detach(r.id)
+zy.reservations.cancel(r.id)                  # .refund_cents says what came back
+```
+
+Each method has an async form with an `a` prefix, such as `acreate`. `create` and `update` are never retried, so a lost response cannot
+buy twice: after a network error, check `list()` before trying again. See [Pricing](/docs/concepts/pricing) for what a term costs.

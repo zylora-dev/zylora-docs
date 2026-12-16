@@ -41,6 +41,17 @@ const zy = new Zylora({
 Authorization: Bearer zy_live_...
 ```
 
+## Scopes
+
+Pick what a key may do when you create it. Give an app or an agent the narrowest one that works.
+
+| Key | Can | Cannot |
+|---|---|---|
+| Full access | Everything your account can do, except changing the spend cap | |
+| Deploy and invoke | Deploy, update, roll back, run and read functions | Delete, spend on reservations or billing, manage keys |
+| Invoke only | Run functions and read their results | Anything else |
+| Read only | Read functions, models and billing | Run or change anything |
+
 ## CLI Login
 
 ```bash
