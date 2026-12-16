@@ -1,0 +1,39 @@
+---
+title: Coding agents
+description: Let an AI coding agent deploy and call your functions safely.
+---
+
+Zylora works with coding agents through its MCP server, the `zy` CLI and the REST API.
+
+## What to give the agent
+
+- **An API key** in `ZYLORA_API_KEY`. In the dashboard under **Settings → API keys**, pick the narrowest preset that does the job:
+  "Invoke only" to call functions, "Deploy" to ship them. Set an expiry.
+- **A monthly spend cap**, set under **Billing**. API keys cannot change it.
+- **The skill file**: copy [`skills/zylora`](https://github.com/zylora-dev/zylora-cli/tree/main/skills/zylora) into your agent's skills directory.
+
+## MCP server
+
+`zy mcp` is a local [Model Context Protocol](https://modelcontextprotocol.io) server inside the CLI. It uses your CLI login, or `ZYLORA_API_KEY`:
+
+```json
+{ "mcpServers": { "zylora": { "command": "zy", "args": ["mcp"] } } }
+```
+
+| Tools that read | Tools that change things or cost money |
+|---|---|
+| Functions, runs, build logs, deployments, metrics, templates, GPU prices, credits, usage, `doctor` | `invoke_function`, `init_project`, `deploy_project` |
+
+`zy mcp --read-only` leaves out the second column. No tool deletes anything, buys anything or reads a secret. `deploy_project` uploads the project directory except what `.zyloraignore` lists, so keep secrets out of it.
+
+## What the agent can read
+
+| File | Contents |
+|---|---|
+| [`/llms.txt`](https://docs.zylora.dev/llms.txt) | Index of these docs |
+| [`/llms-full.txt`](https://docs.zylora.dev/llms-full.txt) | All pages as Markdown |
+| [`/openapi.yaml`](https://docs.zylora.dev/openapi.yaml) | The REST API |
+
+## Using the CLI from an agent
+
+Pass `--output json`. The CLI never waits for an answer without a terminal, and its [exit codes](/docs/cli) say what went wrong.

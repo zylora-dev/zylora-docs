@@ -1,0 +1,35 @@
+---
+title: Monitor and manage functions
+description: See what a function is doing, how much of its GPU it uses, and change it from the dashboard.
+---
+
+## What a function is doing
+
+**Functions** lists each one with its state, instances up out of its maximum, and the runs, errors and cost of the last 24 hours.
+
+| State | Meaning |
+|---|---|
+| Running | An instance is working on a run |
+| Ready | An instance is up and waiting |
+| Scaled to zero | No GPU is up. The next run starts one |
+| Deploying | The first version is being built |
+| Deploy failed | No version is active because the build failed |
+| Not deployed | Nothing has been deployed yet |
+
+## Resource use
+
+A function's **Overview** shows GPU load and GPU memory, and the CPU and memory of the machine, for the last hour up to 90 days. Figures are collected every 30 seconds while a GPU is up, so a gap means no GPU was running. Detailed points are kept for 7 days and hourly ones for 90.
+
+If GPU memory never came close to what the GPU has, the page says which smaller GPU would fit. Disk use is shown only for some instances.
+
+## Change a function
+
+On a function's page:
+
+- **Settings:** warm and maximum instances, runs per instance, timeout and visibility. Warm instances are billed while they are up.
+- **Deployments:** read build output, and make an earlier version active again.
+- **Call:** send a request and copy the same call as curl, Python, TypeScript or CLI.
+
+## Stop an instance
+
+**Instances** shows why each GPU is up and what it costs per hour. Stopping one lets its current runs finish, then shuts it down. If the function keeps warm instances or has a reservation, a replacement starts, so change that setting to stop paying.
