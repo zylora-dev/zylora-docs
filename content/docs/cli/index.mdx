@@ -132,7 +132,11 @@ The monthly spend cap is set in the dashboard under **Billing**. API keys cannot
 | `zy reservations list` | Your reservations |
 | `zy reservations create --gpu l4 --count 1 --term day` | Reserve GPUs; the first period is charged at once |
 | `zy reservations update <id> [--count n] [--auto-renew true]` | Change size or renewal |
+| `zy reservations attach <id> <function>` | Run a function on the reserved GPUs |
+| `zy reservations detach <id>` | Detach the function |
 | `zy reservations cancel <id>` | Cancel and release the GPUs |
+
+A reservation is paid in advance from your credits: one period at purchase, then each renewal. Attach a function to use it: the GPUs stay up for that function and its runs on them are not billed again. Runs beyond the reserved GPUs are billed as usual.
 
 Reserved GPUs are being rolled out and may not be open on your account yet.
 
