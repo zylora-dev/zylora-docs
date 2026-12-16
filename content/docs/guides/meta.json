@@ -5,6 +5,7 @@
     "templates",
     "which-mode",
     "run-llama-cpp",
+    "models",
     "streaming-llm",
     "batch-processing",
     "custom-docker",

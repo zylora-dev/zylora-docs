@@ -807,10 +807,13 @@ paths:
         \ (`mode`):\n- `function` (default): upload your project as a `tar.gz` in the `bundle` field.\
         \ No image\n  is built; the bundle runs on the shared Zylora runtime image.\n- `container`: run\
         \ a public image as-is (llama.cpp, vLLM, ...). No upload; set `image`,\n  optionally `port`, `command`,\
-        \ `health_path`, `invoke_path`, `model_cache`.\n- `dockerfile`: not available yet.\n\nReturns\
-        \ the deployment id; poll the deployment or subscribe to webhooks for\n`deployment.active` / `deployment.failed`.\n\
-        \nReturns a deployment object. Poll the deployment status or subscribe to webhooks\nfor `deployment.active`\
-        \ / `deployment.failed` events.\n"
+        \ `health_path`, `invoke_path`, `model_cache`.\n- `dockerfile`: upload your project with a Dockerfile;\
+        \ it is built and run like a container.\n\n`model` (`name` or `name:v2`) puts a pushed model's\
+        \ files in `/models` before the function\nstarts. Leaving it out keeps the previous deployment's\
+        \ model; an empty string removes it.\n\nReturns the deployment id; poll the deployment or subscribe\
+        \ to webhooks for\n`deployment.active` / `deployment.failed`.\n\nReturns a deployment object.\
+        \ Poll the deployment status or subscribe to webhooks\nfor `deployment.active` / `deployment.failed`\
+        \ events.\n"
       tags:
       - Deployments
       parameters:
@@ -1174,7 +1177,7 @@ paths:
     post:
       operationId: createModel
       summary: Register model
-      description: Creates a new model entry. Use `POST /v1/models/{id}/versions` to upload weights.
+      description: Creates a new model entry. Use `POST /v1/models/{id}/uploads` to upload files.
       tags:
       - Models
       requestBody:
@@ -1669,15 +1672,15 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
-  /v1/models/{id}/versions:
+  /v1/models/{id}/uploads:
     post:
-      operationId: uploadModelVersion
-      summary: Push new model version
-      description: 'Registers a new model version and returns a presigned upload URL.
+      operationId: startModelUpload
+      summary: Start a new model version
+      description: 'Say which files the version has. The response gives a link for each file that is not
 
-        Upload your model weights directly to the returned URL using HTTP PUT.
+        stored yet: one `PUT` for a file up to 100 MiB, one per part above that. Links work for
 
-        The version becomes available once the upload completes (detected via webhook or polling).
+        24 hours. Then call `complete`.
 
         '
       tags:
@@ -1689,34 +1692,62 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateModelVersionRequest'
-            example:
-              format: safetensors
-              size_bytes: 16000000000
-              sha256: a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4
-              vram_required_mb: 16000
+              $ref: '#/components/schemas/StartModelUploadRequest'
       responses:
         '201':
-          description: Version created with presigned upload URL
+          description: Where to send the files
           headers:
             X-Request-Id:
               $ref: '#/components/headers/X-Request-Id'
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ModelVersionUploadResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
+                $ref: '#/components/schemas/ModelUploadStarted'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '402':
-          $ref: '#/components/responses/PaymentRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BadRequest'
+  /v1/models/{id}/uploads/{upload_id}/complete:
+    post:
+      operationId: completeModelUpload
+      summary: Finish an upload
+      description: Checks that every file arrived and creates the version. A model's first version goes
+        live.
+      tags:
+      - Models
+      parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - name: upload_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteModelUploadRequest'
+      responses:
+        '201':
+          description: The new version
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BadRequest'
+  /v1/models/{id}/versions:
     get:
       operationId: listModelVersions
       summary: List model versions
@@ -1751,7 +1782,12 @@ paths:
     post:
       operationId: promoteModelVersion
       summary: Set model version traffic
-      description: Sets what percentage of requests use this model version.
+      description: 'Gives this version a share of new runs; the other live versions share the rest in
+        the
+
+        proportion they had. Without a body it takes all of them.
+
+        '
       tags:
       - Models
       parameters:
@@ -1764,18 +1800,16 @@ paths:
           minimum: 1
         description: Version number
       requestBody:
-        required: true
         content:
           application/json:
             schema:
               type: object
-              required:
-              - traffic_percentage
               properties:
                 traffic_percentage:
                   type: integer
-                  minimum: 0
+                  minimum: 1
                   maximum: 100
+                  default: 100
       responses:
         '200':
           description: Updated traffic rules
@@ -1791,7 +1825,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ModelVersion'
+                type: object
+                required:
+                - model_id
+                - promoted_version
+                - traffic_percentage
+                properties:
+                  model_id:
+                    type: string
+                    format: uuid
+                  promoted_version:
+                    type: integer
+                  traffic_percentage:
+                    type: integer
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1801,8 +1847,8 @@ paths:
   /v1/models/{id}/versions/{version}/download:
     get:
       operationId: downloadModelVersion
-      summary: Get presigned download URL
-      description: Returns a time-limited presigned URL to download model weights.
+      summary: Download a model version
+      description: Returns a link, valid for 6 hours, to each file of the version.
       tags:
       - Models
       parameters:
@@ -1815,31 +1861,14 @@ paths:
           minimum: 1
       responses:
         '200':
-          description: Presigned download URL (valid for 1 hour)
+          description: Files and their download links
           headers:
             X-Request-Id:
               $ref: '#/components/headers/X-Request-Id'
-            X-RateLimit-Limit:
-              $ref: '#/components/headers/X-RateLimit-Limit'
-            X-RateLimit-Remaining:
-              $ref: '#/components/headers/X-RateLimit-Remaining'
-            X-RateLimit-Reset:
-              $ref: '#/components/headers/X-RateLimit-Reset'
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - url
-                - expires_at
-                properties:
-                  url:
-                    type: string
-                    format: uri
-                    description: Presigned URL — PUT your file here
-                  expires_at:
-                    type: string
-                    format: date-time
+                $ref: '#/components/schemas/ModelDownload'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -3205,6 +3234,8 @@ components:
         updated_at:
           type: string
           format: date-time
+        model:
+          $ref: '#/components/schemas/FunctionModel'
         example_input:
           type: object
           additionalProperties: true
@@ -3447,6 +3478,7 @@ components:
           enum:
           - function
           - container
+          - dockerfile
           default: function
         entry_point:
           type: string
@@ -3481,6 +3513,12 @@ components:
           type: string
         model_cache:
           type: boolean
+        dockerfile:
+          type: string
+          description: Dockerfile mode, path inside the project.
+        model:
+          type: string
+          description: '`name` or `name:v2`; empty removes it.'
     DeployRequest:
       type: object
       properties:
@@ -3501,7 +3539,11 @@ components:
           enum:
           - function
           - container
+          - dockerfile
           default: function
+        model:
+          type: string
+          description: '`name` or `name:v2`; empty removes it'
         environment:
           type: object
           additionalProperties:
@@ -4114,14 +4156,17 @@ components:
         created_at:
           type: string
           format: date-time
-    CreateModelVersionRequest:
+    ModelFile:
       type: object
       required:
+      - path
       - size_bytes
       - sha256
       properties:
-        format:
-          $ref: '#/components/schemas/ModelFormatEnum'
+        path:
+          type: string
+          maxLength: 512
+          description: Relative path inside the model, with `/` separators
         size_bytes:
           type: integer
           format: int64
@@ -4129,29 +4174,144 @@ components:
         sha256:
           type: string
           pattern: ^[a-f0-9]{64}$
-          description: SHA-256 hex digest of the file
+    StartModelUploadRequest:
+      type: object
+      required:
+      - files
+      properties:
+        files:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ModelFile'
+    ModelUploadStarted:
+      type: object
+      required:
+      - upload_id
+      - files
+      properties:
+        upload_id:
+          type: string
+          format: uuid
+        files:
+          type: array
+          items:
+            type: object
+            required:
+            - path
+            - skip
+            properties:
+              path:
+                type: string
+              skip:
+                type: boolean
+                description: Already stored, nothing to send
+              url:
+                type: string
+                format: uri
+                description: '`PUT` the whole file here'
+              multipart:
+                type: object
+                required:
+                - upload_id
+                - part_size
+                - part_urls
+                properties:
+                  upload_id:
+                    type: string
+                  part_size:
+                    type: integer
+                    format: int64
+                  part_urls:
+                    type: array
+                    items:
+                      type: string
+                      format: uri
+    CompleteModelUploadRequest:
+      type: object
+      properties:
+        multipart:
+          type: array
+          description: The `ETag` of every part of each file sent in parts
+          items:
+            type: object
+            required:
+            - path
+            - upload_id
+            - parts
+            properties:
+              path:
+                type: string
+              upload_id:
+                type: string
+              parts:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - number
+                  - etag
+                  properties:
+                    number:
+                      type: integer
+                      minimum: 1
+                    etag:
+                      type: string
         vram_required_mb:
           type: integer
           minimum: 0
         source_url:
           type: string
           maxLength: 500
-    ModelVersionUploadResponse:
-      allOf:
-      - $ref: '#/components/schemas/ModelVersion'
-      - type: object
-        required:
-        - upload_url
-        - upload_expires_at
-        properties:
-          upload_url:
-            type: string
-            format: uri
-            description: Presigned R2 upload URL — PUT your file here
-          upload_expires_at:
-            type: string
-            format: date-time
-            description: URL expires after 2 hours
+    ModelDownload:
+      type: object
+      required:
+      - model_id
+      - version
+      - sha256
+      - size_bytes
+      - files
+      properties:
+        model_id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+        sha256:
+          type: string
+        size_bytes:
+          type: integer
+          format: int64
+        files:
+          type: array
+          items:
+            allOf:
+            - $ref: '#/components/schemas/ModelFile'
+            - type: object
+              required:
+              - url
+              properties:
+                url:
+                  type: string
+                  format: uri
+    FunctionModel:
+      type: object
+      description: The model the active deployment uses
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        version:
+          type:
+          - integer
+          - 'null'
+          description: Pinned version; null follows the traffic split
     CreditBalance:
       type: object
       required:
