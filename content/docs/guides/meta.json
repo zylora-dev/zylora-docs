@@ -10,6 +10,7 @@
     "custom-docker",
     "model-versioning",
     "ci-cd",
+    "agents",
     "troubleshooting"
   ]
 }

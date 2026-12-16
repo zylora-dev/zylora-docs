@@ -28,6 +28,26 @@ Run `zy --help` or `zy <command> --help` for the full text of any command.
 | `ZYLORA_API_KEY` or `ZYLORA_TOKEN` | Credentials, instead of `zy login` (CI) |
 | `ZYLORA_API_URL` | API base URL |
 
+## Scripts and exit codes
+
+With `--output json` or `yaml`, results go to stdout as data, progress goes to stderr, and errors are written to stderr as
+`{"error":{"code","message","status","hint","request_id","exit_code"}}`. Without a terminal, commands that ask for confirmation fail unless you pass `--yes`.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Other error |
+| 2 | Wrong usage, including a missing `--yes` |
+| 3 | Not signed in, or the key is not allowed to do this |
+| 4 | Not found |
+| 5 | The request was rejected as invalid or conflicting |
+| 6 | Credits, spend cap or plan limit |
+| 7 | Capacity or rate limit: try again later |
+| 8 | Your function, build or container failed |
+| 9 | Could not reach the API |
+
+Exit codes and the JSON error form need `zy` 0.4.0 or newer.
+
 ---
 
 ## Account
@@ -83,7 +103,7 @@ zy deploy [--function <name>] [--gpu <gpu>] [--timeout <seconds>] [--min-instanc
 zy invoke <function> --input '{"name": "gpu"}'
 echo '{"name": "gpu"}' | zy invoke <function>
 zy invoke <function> --stream
-zy invoke <function> --is-async
+zy invoke <function> --async
 ```
 
 ### `zy logs`
@@ -111,7 +131,7 @@ zy logs <function> [-f|--follow] [--since 1h] [--level error] [--build]
 ## Secrets
 
 ```bash
-zy secrets set HF_TOKEN=hf_...
+zy secrets set HF_TOKEN hf_...   # or leave the value out to type or pipe it
 zy secrets list          # names only; values are never shown
 zy secrets delete HF_TOKEN
 ```
@@ -137,6 +157,7 @@ The monthly spend cap is set in the dashboard under **Billing**. API keys cannot
 | `zy reservations cancel <id>` | Cancel and release the GPUs |
 
 A reservation is paid in advance from your credits: one period at purchase, then each renewal. Attach a function to use it: the GPUs stay up for that function and its runs on them are not billed again. Runs beyond the reserved GPUs are billed as usual.
+Runs on reserved GPUs need no spare credit. If a reserved GPU cannot be started, the time without it is credited back.
 
 Reserved GPUs are being rolled out and may not be open on your account yet.
 

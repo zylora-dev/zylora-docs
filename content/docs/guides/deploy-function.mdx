@@ -42,6 +42,13 @@ Arguments come from the JSON you send; the return value comes back as JSON.
 | `min_instances` | `0` | GPUs kept warm (paid plans) |
 | `max_instances` | `10` | Most GPUs at once |
 
+Add an example request and the dashboard shows it, ready to send, with code samples for calling your function:
+
+```toml
+[functions.my-function.example]
+audio_url = "https://example.com/audio.flac"
+```
+
 ## Step 2: Add dependencies
 
 Put them in a `requirements.txt` next to `main.py`:
