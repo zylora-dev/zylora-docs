@@ -1,0 +1,68 @@
+---
+title: Your own models
+description: Upload model files once and have them in /models when your function starts.
+---
+
+Use this for weights you cannot, or do not want to, download from the internet at start-up: your own fine-tunes, or files that must not
+leave your account. You need `zy` 0.4.1 or newer.
+
+## Upload
+
+```bash
+zy models push ./my-model --name sentiment
+```
+
+`push` takes weights with their config and tokenizer files (`--all` takes every file) and never takes hidden or `.env` files. Files that
+are already stored are not sent again. The first version of a model is live at once.
+
+## Use it in a function
+
+```toml
+[functions.classify]
+entry_point = "main:handler"
+gpu_type = "l4"
+model = "sentiment"        # or "sentiment:v2" to stay on one version
+```
+
+After `zy deploy`, the files are in `/models` before your code is imported. `ZYLORA_MODEL_DIR` holds that path and `ZYLORA_MODEL_VERSION`
+the version number.
+
+```python
+import os
+
+MODEL_DIR = os.environ.get("ZYLORA_MODEL_DIR", "/models")
+```
+
+Removing the `model` line and deploying again removes the model from the function.
+
+## Versions and traffic
+
+Push again to create a new version. It gets no runs until you give it some:
+
+```bash
+zy models promote sentiment:v2 --traffic 10    # 10% of new runs
+zy models promote sentiment:v2                 # all of them
+```
+
+The other live versions share the rest. When a function is at its `max_instances`, a run can be served by an instance that holds another
+live version, so treat the split as approximate on small functions.
+
+## Limits
+
+| | Free | Hacker | Team | Enterprise |
+|---|---|---|---|---|
+| Stored models | 2 GB | 25 GB | 200 GB | 2 TB |
+
+One file is at most 50 GB, a version at most 100 files, and a function can load a version of up to 60 GB. The first start of an instance
+takes longer by the time it takes to download the files.
+
+A container-mode or Dockerfile-mode function with a model runs on Zylora's own GPU machines only.
+
+## Download and delete
+
+```bash
+zy models download sentiment:v2 --dir ./copy
+zy models delete sentiment
+```
+
+A model that a live function uses cannot be deleted. Deleting needs `zy login`; API keys cannot delete.

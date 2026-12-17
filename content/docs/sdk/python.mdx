@@ -116,7 +116,7 @@ except ZyloraError as e:
 
 ## Reserved GPUs
 
-`zy.reservations` (SDK 0.3.0) holds GPUs for a day, week or month. It is for Hacker and Team plans where reservations are enabled.
+`zy.reservations` (SDK 0.3.0) holds GPUs for a day, week or month. It is for Hacker and Team plans.
 
 ```python
 r = zy.reservations.create(gpu_type="l4", count=1, term="day", auto_renew=False)  # charges credits

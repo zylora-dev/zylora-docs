@@ -26,7 +26,7 @@ AWS public, Microsoft).
 
 Container images normally run on our own GPU machines. vLLM, llama.cpp and Text Embeddings Inference can also run on a second provider,
 where each instance gets its own access token. To allow that for your own server, set `ZY_CONTAINER_AUTH = "token"` in its environment and
-require `Authorization: Bearer $ZY_CONTAINER_TOKEN` on every path that does work.
+require `Authorization: Bearer $ZY_CONTAINER_TOKEN` on every path that does work. The same applies to images built in Dockerfile mode.
 
 ## Dockerfile mode
 

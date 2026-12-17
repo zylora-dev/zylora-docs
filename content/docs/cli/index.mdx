@@ -91,7 +91,8 @@ asked for. Run it before `zy deploy` when something does not work.
 
 ### `zy deploy`
 
-Uploads the project and waits until the deployment is active (or prints why it failed).
+Uploads the project and waits until the deployment is active (or prints why it failed). `.env` files (`.env`, `.env.*`, `*.env`, except
+`.example`, `.sample` and `.template`) are left out because they usually hold secrets; `--include-env-files` sends them (`zy` 0.4.1).
 
 ```bash
 zy deploy [--function <name>] [--gpu <gpu>] [--timeout <seconds>] [--min-instances <n>]
@@ -159,8 +160,16 @@ The monthly spend cap is set in the dashboard under **Billing**. API keys cannot
 A reservation is paid in advance from your credits: one period at purchase, then each renewal. Attach a function to use it: the GPUs stay up for that function and its runs on them are not billed again. Runs beyond the reserved GPUs are billed as usual.
 Runs on reserved GPUs need no spare credit. If a reserved GPU cannot be started, the time without it is credited back.
 
-Reserved GPUs are being rolled out and may not be open on your account yet.
+Reservations are for the Hacker and Team plans. When the capacity cannot be guaranteed, the purchase is refused and nothing is charged.
 
 ## Models
 
-The `zy models` commands do not work yet: model weight upload is not available. To use a model, download it in your function, for example from Hugging Face with an `HF_TOKEN` secret.
+| Command | What it does |
+|---|---|
+| `zy models push <path> --name <name> [--all]` | Upload a new version |
+| `zy models list` / `zy models versions <name>` | What is stored, and each version's share of runs |
+| `zy models promote <name>:v<n> [--traffic 1-100]` | Give a version a share of new runs |
+| `zy models download <name>:v<n> [--dir <path>]` | Fetch a version's files |
+| `zy models delete <name>` | Delete a model (needs `zy login`) |
+
+Needs `zy` 0.4.1 or newer. See [Your own models](/docs/guides/models).

@@ -93,7 +93,7 @@ try {
 
 ## Reserved GPUs
 
-`zy.reservations` (SDK 0.3.0) holds GPUs for a day, week or month. It is for Hacker and Team plans where reservations are enabled.
+`zy.reservations` (SDK 0.3.0) holds GPUs for a day, week or month. It is for Hacker and Team plans.
 
 ```typescript
 const r = await zy.reservations.create({ gpu_type: "l4", count: 1, term: "day", auto_renew: false }); // charges credits
