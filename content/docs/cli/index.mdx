@@ -135,6 +135,11 @@ zy logs <function> [-f|--follow] [--since 1h] [--level error] [--build]
 zy secrets set HF_TOKEN hf_...   # or leave the value out to type or pipe it
 zy secrets list          # names only; values are never shown
 zy secrets delete HF_TOKEN
+
+zy registry add my-ghcr --host ghcr.io --username me   # login for a private image; the token is prompted for
+zy registry list
+zy registry rotate my-ghcr
+zy registry remove my-ghcr
 ```
 
 ## Billing

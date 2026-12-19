@@ -1,0 +1,61 @@
+---
+title: Use an image from a private registry
+description: Save a registry login, then deploy a container image from GitHub, Docker Hub, ECR or another private registry.
+---
+
+Container mode normally runs a public image. For an image in a private registry, save a login first and name it in
+`zylora.toml`. Private registries need a Hacker plan or above.
+
+## 1. Save the login
+
+Create a **read-only** token at your registry (a GitHub token with `read:packages`, a Docker Hub read-only access token,
+or a pull-only ECR user). Then:
+
+```bash
+zy registry add my-ghcr --host ghcr.io --username your-github-name
+```
+
+`zy` asks for the token with a hidden prompt (or reads it from stdin). It is never an argument, so it stays out of your
+shell history. We check the login against the registry first and keep it encrypted. It is never shown again, not in the
+CLI, the dashboard or the API.
+
+You can also add it in the dashboard under **Settings → Registry logins**.
+
+## 2. Deploy with it
+
+```toml
+[functions.my-model]
+mode = "container"
+image = "ghcr.io/your-org/your-image:1.2"
+registry_credential = "my-ghcr"
+gpu_type = "l4"
+port = 8080
+```
+
+```bash
+zy deploy
+```
+
+The deploy takes a little longer the first time, because Zylora copies the image into its own registry. The copy is
+pinned to the exact version it read, so pushing the tag again later does not change a running function. A new `zy deploy`
+copies only the layers that changed.
+
+Your login is used only for that copy. It is never sent to the GPU machine that runs your function.
+
+## Limits
+
+- The login must be for the same registry as the image.
+- The compressed image can be up to 30 GB, and must have a linux/amd64 build.
+- Saved logins: Hacker 2, Team 10, Enterprise 25.
+- If the login is rejected, the deploy fails with a short message. Check that the token can read packages and has not expired,
+  then `zy registry rotate my-ghcr`.
+
+## Manage logins
+
+```bash
+zy registry list
+zy registry rotate my-ghcr   # new token; checked before it replaces the old one
+zy registry remove my-ghcr
+```
+
+Deleting a login does not stop functions that already run. New deploys that name it will fail until you save it again.

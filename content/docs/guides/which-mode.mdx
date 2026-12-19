@@ -7,7 +7,7 @@ description: Function, container or Dockerfile — pick the one that matches wha
 
 | | Function | Container | Dockerfile |
 |---|---|---|---|
-| You bring | A Python file and `requirements.txt` | A public image | A project with a Dockerfile |
+| You bring | A Python file and `requirements.txt` | A public image, or a private one with a [saved login](/docs/guides/private-registry) | A project with a Dockerfile |
 | Build | None (your code is loaded onto a ready GPU image) | None (image runs as-is) | Built for you on a build machine |
 | Good for | Models and pipelines in Python | A server that already exists, such as llama.cpp | System packages or a custom server |
 | Cold start | about 70 s | 1 to 2 min | about 1 min after the build |
