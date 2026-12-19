@@ -57,7 +57,6 @@ Exit codes and the JSON error form need `zy` 0.4.0 or newer.
 | `zy login` | Sign in through your browser |
 | `zy logout` | Remove the stored token |
 | `zy whoami` | Show your user and plan |
-| `zy org list` / `zy org switch <slug>` | List organizations or switch the active one |
 | `zy auth token` | Print the current token (for CI piping) |
 
 ## Templates
@@ -128,7 +127,27 @@ zy logs <function> [-f|--follow] [--since 1h] [--level error] [--build]
 | `zy deployments list <function>` | Deployment history |
 | `zy deployments logs <deployment-id>` | Build output of a deployment |
 | `zy deployments rollback <function> --to <version>` | Make an earlier version active |
-| `zy metrics <function> [--period 1h\|24h\|7d]` | Latency, errors, runs |
+| `zy metrics <function>` | Runs, error rate, latency and cost across all runs of the function |
+
+## GPUs, instances and async runs
+
+| Command | What it does |
+|---|---|
+| `zy gpus` | Every GPU type with memory, price per hour and whether it can start now |
+| `zy instances` | The GPUs your functions are using right now |
+| `zy invoke <function> --async` | Start a run and return a job ID |
+| `zy jobs get <function> <job-id> [--wait]` | Status and output of an async run; `--wait` keeps checking until it finishes |
+
+## For scripts and AI agents
+
+| Command | What it does |
+|---|---|
+| `zy agent` | Prints a guide for AI coding agents: sign-in, JSON output, exit codes and common flows |
+| `zy api GET /v1/functions` | Makes one authenticated API request and prints the JSON. Add `--data '{...}'` or `--data @file.json` for a body |
+| `zy completions <bash\|zsh\|fish\|powershell\|elvish>` | Prints a shell completion script |
+| `zy mcp [--read-only]` | Serves Zylora to an AI agent over the Model Context Protocol |
+
+With `--output json`, list commands print the API's own objects with every field.
 
 ## Secrets
 
