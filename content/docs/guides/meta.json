@@ -6,6 +6,8 @@
     "which-mode",
     "run-llama-cpp",
     "private-registry",
+    "regions",
+    "referrals",
     "models",
     "streaming-llm",
     "batch-processing",

@@ -1,0 +1,40 @@
+---
+title: Choose a region
+description: Run a function in the United States, Europe or Asia and Oceania, and decide what happens when that region is full.
+---
+
+By default a function runs wherever there is a GPU: the cheapest one with capacity (**Automatic**). If you pay for a plan,
+or have bought credit, you can choose a region instead. Free accounts that never paid stay on Automatic.
+
+| Region | Where |
+|---|---|
+| Automatic | Anywhere we have capacity |
+| United States | United States and Canada |
+| Europe | Several European countries |
+| Asia and Oceania | India, Japan and Australia |
+
+## Prefer or only
+
+- **Prefer this region** (the default). Zylora tries the region first. If it has no capacity, the run goes somewhere else
+  rather than fail.
+- **Only this region.** The function never leaves the region, for data residency. When the region has no capacity, the run
+  fails with a 503 and is not billed.
+
+## How to set it
+
+In the dashboard, open **New function** (Placement) or a function's **Settings**. With the CLI:
+
+```bash
+zy functions region my-fn                          # show it
+zy functions region my-fn --set eu --mode only
+zy functions region my-fn --set auto
+```
+
+Through the API: `PUT /v1/functions/{id}/region` with `{"region": "eu", "region_mode": "only"}`.
+
+## Good to know
+
+- Stock in one region can be thinner than anywhere, especially for large GPUs. Use **Prefer** unless you must stay put.
+- Model files load from storage at cold start, so a region far from storage can start a little slower.
+- The price can differ by region. The new-function page shows the price of the GPU you pick.
+- Warm instances and reservations follow the function's region.

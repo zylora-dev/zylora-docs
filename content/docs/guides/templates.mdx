@@ -3,7 +3,7 @@ title: Templates
 description: Start from a working project instead of an empty folder.
 ---
 
-A template is a complete project you can deploy as it is, then edit. Every template below has been run on a real GPU.
+A template is a complete project you can deploy as it is, then edit. Templates marked as not yet run on a real GPU are labelled in the dashboard.
 
 | Template | What you get | Mode | Plans |
 |---|---|---|---|
@@ -13,10 +13,13 @@ A template is a complete project you can deploy as it is, then edit. Every templ
 | `llama-cpp` | An OpenAI-style server for a GGUF model | Container | Hacker and above |
 | `vllm` | An OpenAI-compatible chat API for a Hugging Face model | Container | Hacker and above |
 | `embeddings` | Text embeddings with Text Embeddings Inference | Container | Hacker and above |
+| `pytorch` | A plain PyTorch project with a version picker (not yet run on a real GPU) | Function | All |
 
 ## From the dashboard
 
-Open **Templates**, pick one, adjust its settings and press **Deploy**.
+Open **Templates**, pick one, adjust its settings and press **Deploy**. Or use **New function** to pick a template, GPU and region on one page.
+
+Parameters such as `model` offer a short list of presets (for example Qwen, DeepSeek R1 distill, Phi and SmolLM for `vllm`), with the GPU memory each needs. Choose **Custom** to type any Hugging Face model id; the form warns when the GPU you picked is too small for a preset.
 
 ## From the CLI
 
