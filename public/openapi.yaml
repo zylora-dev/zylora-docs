@@ -3,15 +3,15 @@ info:
   title: Zylora API
   version: 1.0.0
   description: "Zylora is a serverless GPU runtime platform. Deploy Python functions on GPUs in seconds\
-    \ —\nno CUDA setup, no instance management, no DevOps.\n\n## Authentication\n\nTwo authentication\
+    \ -\nno CUDA setup, no instance management, no DevOps.\n\n## Authentication\n\nTwo authentication\
     \ methods are supported:\n\n- **Bearer (Clerk JWT)**: Used by the dashboard. Obtained from Clerk after\
     \ sign-in.\n- **API Key**: Used by SDKs and CLI. Prefix `zy_live_` for production, `zy_test_` for\
     \ test mode.\n  Pass as `Authorization: Bearer zy_live_xxxx` or `X-API-Key: zy_live_xxxx`.\n\n## Errors\n\
     \nAll errors follow this format:\n```json\n{\n  \"error\": {\n    \"code\": \"function_not_found\"\
     ,\n    \"message\": \"Function with ID 'abc' does not exist.\",\n    \"request_id\": \"01hnxyz...\"\
     \n  }\n}\n```\n\n## Rate Limiting\n\nEvery response includes rate limit headers:\n- `X-RateLimit-Limit`\
-    \ — requests allowed per minute\n- `X-RateLimit-Remaining` — requests remaining\n- `X-RateLimit-Reset`\
-    \ — Unix timestamp when the window resets\n\n## Pagination\n\nHigh-volume lists (invocations, usage\
+    \ - requests allowed per minute\n- `X-RateLimit-Remaining` - requests remaining\n- `X-RateLimit-Reset`\
+    \ - Unix timestamp when the window resets\n\n## Pagination\n\nHigh-volume lists (invocations, usage\
     \ events) use cursor-based pagination.\nSmaller lists (functions, models) use offset-based pagination.\n\
     \n## Versioning\n\nThe API is versioned via URL path (`/v1/...`). Breaking changes introduce `/v2/...`.\n\
     Both versions run simultaneously for a minimum of 6 months.\n"
@@ -33,7 +33,7 @@ tags:
 - name: Deployments
   description: Deployment lifecycle and traffic control
 - name: Models
-  description: Model registry — upload and version weights
+  description: Model registry - upload and version weights
 - name: Templates
   description: Ready-made projects you can deploy
 - name: Reservations
@@ -218,7 +218,7 @@ paths:
       summary: Create API key
       description: 'Creates a new API key. The full key value is returned **only once** at creation time.
 
-        Store it immediately — it cannot be retrieved again. Only a prefix and hash are stored.
+        Store it immediately - it cannot be retrieved again. Only a prefix and hash are stored.
 
         '
       tags:
@@ -237,7 +237,7 @@ paths:
               expires_at: '2027-01-01T00:00:00Z'
       responses:
         '201':
-          description: API key created — includes full key value (shown once only)
+          description: API key created - includes full key value (shown once only)
           headers:
             X-Request-Id:
               $ref: '#/components/headers/X-Request-Id'
@@ -313,7 +313,7 @@ paths:
     post:
       operationId: createFunction
       summary: Create function
-      description: Creates a new GPU function definition. Triggers no deployment — use `/deploy` for that.
+      description: Creates a new GPU function definition. Triggers no deployment - use `/deploy` for that.
       tags:
       - Functions
       requestBody:
@@ -697,7 +697,7 @@ paths:
         description: Job ID returned from the async invoke endpoint
       responses:
         '200':
-          description: Job result (check `status` field — may still be `queued` or `running`)
+          description: Job result (check `status` field - may still be `queued` or `running`)
           headers:
             X-Request-Id:
               $ref: '#/components/headers/X-Request-Id'
@@ -914,7 +914,7 @@ paths:
                   description: Or name it by its version number
       responses:
         '200':
-          description: Rollback initiated — returns the now-active deployment
+          description: Rollback initiated - returns the now-active deployment
           headers:
             X-Request-Id:
               $ref: '#/components/headers/X-Request-Id'
@@ -2525,7 +2525,7 @@ paths:
         - `X-Zylora-Delivery-Id`: UUID v7 for idempotency
 
 
-        The webhook secret is returned **once** at creation — store it securely.
+        The webhook secret is returned **once** at creation - store it securely.
 
         '
       tags:
@@ -2544,7 +2544,7 @@ paths:
               - credits.low
       responses:
         '201':
-          description: Webhook created — includes secret (shown once)
+          description: Webhook created - includes secret (shown once)
           headers:
             X-Request-Id:
               $ref: '#/components/headers/X-Request-Id'
@@ -3072,7 +3072,7 @@ components:
         properties:
           key:
             type: string
-            description: Full API key value — shown ONCE. Store immediately.
+            description: Full API key value - shown ONCE. Store immediately.
             example: zy_live_abcdefghijklmnopqrstuvwxyz0123456789
     CreateApiKeyRequest:
       type: object
@@ -4635,7 +4635,7 @@ components:
           type: string
           minLength: 1
           maxLength: 65536
-          description: Secret value — encrypted before storage, never returned
+          description: Secret value - encrypted before storage, never returned
         function_id:
           type:
           - string
@@ -4903,7 +4903,7 @@ components:
         properties:
           secret:
             type: string
-            description: 'HMAC signing secret — shown ONCE, store securely.
+            description: 'HMAC signing secret - shown ONCE, store securely.
 
               Use it to verify `X-Zylora-Signature` on incoming deliveries.
 
@@ -5221,10 +5221,10 @@ components:
             request_id:
               type: string
               format: uuid
-              description: UUID v7 — include in support requests
+              description: UUID v7 - include in support requests
   responses:
     BadRequest:
-      description: Bad request — malformed JSON or invalid parameters
+      description: Bad request - malformed JSON or invalid parameters
       content:
         application/json:
           schema:
@@ -5279,7 +5279,7 @@ components:
               message: A resource with this name already exists.
               request_id: 01hw3abc-0000-7000-0000-000000000005
     UnprocessableEntity:
-      description: Validation error — request body is syntactically valid but semantically incorrect
+      description: Validation error - request body is syntactically valid but semantically incorrect
       content:
         application/json:
           schema:
@@ -5330,7 +5330,7 @@ components:
               message: Function raised an unhandled exception.
               request_id: 01hw3abc-0000-7000-0000-000000000009
     ServiceUnavailable:
-      description: No GPU instances available — all providers at capacity
+      description: No GPU instances available - all providers at capacity
       content:
         application/json:
           schema:

@@ -5,10 +5,10 @@ description: Zylora is a serverless GPU runtime. Deploy ML models as functions, 
 
 ## What is Zylora?
 
-Zylora lets you deploy any Python ML function as a serverless GPU endpoint in minutes — no infrastructure to manage, no idle costs.
+Zylora lets you deploy any Python ML function as a serverless GPU endpoint in minutes - no infrastructure to manage, no idle costs.
 
 ```python
-# main.py — any Python function works
+# main.py - any Python function works
 def handler(prompt: str) -> dict:
     from transformers import pipeline
     pipe = pipeline("text-generation", model="gpt2", device=0)
@@ -32,17 +32,85 @@ const result = await zy.invoke("chat", { prompt: "Explain transformers in one se
 
 ## Key Features
 
-- **Three ways to deploy** — a Python function, a ready-made container image (such as llama.cpp), or your own Dockerfile
-- **Pay for GPU time** — billed per second of execution, no reserved instances
-- **GPUs** — L4 on every plan; T4, L40S and RTX 4090 from Hacker; A100 and H100 on Team and above
-- **Scale to zero** — a GPU starts when you call. The first call takes about a minute, then runs are fast while the GPU is warm. Keep GPUs warm with `min_instances` on paid plans
-- **SDKs** — Python and TypeScript, plus the `zy` CLI
+- **Three ways to deploy** - a Python function, a ready-made container image (such as llama.cpp), or your own Dockerfile
+- **Pay for GPU time** - billed per second of execution, no reserved instances
+- **GPUs** - L4 on every plan; T4, L40S and RTX 4090 from Hacker; A100 and H100 on Team and above
+- **Scale to zero** - a GPU starts when you call. The first call takes about a minute, then runs are fast while the GPU is warm. Keep GPUs warm with `min_instances` on paid plans
+- **SDKs** - Python and TypeScript, plus the `zy` CLI
 
-## Quick Links
+## Start with your AI agent
+
+Working in Claude Code, Cursor, VS Code or another coding agent? Give it these three things and it can deploy for you.
+
+**1. Paste this prompt into your agent**
+
+```text
+Deploy a GPU function on Zylora for me.
+
+1. Read https://docs.zylora.dev/llms-full.txt for how Zylora works.
+2. Check the CLI: run `zy --version` (0.4.0 or newer). If it is missing, install it
+   from https://docs.zylora.dev/docs/getting-started/installation
+3. My API key is in the ZYLORA_API_KEY environment variable. Never print it,
+   never write it to a file, and do not run `zy login`.
+4. In an empty or new project run:
+   zy templates list --output json
+   zy init --template hello --name my-fn
+   zy doctor --output json    (fix every "fail" first)
+   zy deploy --output json
+   zy invoke my-fn --input '{"name": "world"}' --output json
+5. Always pass --output json. Deploying and invoking spend my credits, so stop
+   and ask me if you hit exit code 6 (credits, spend cap or plan limit).
+Tell me the endpoint and what the call returned.
+```
+
+**2. Connect the MCP server**
+
+Add this to your agent's MCP settings. It uses your CLI login or `ZYLORA_API_KEY`:
+
+```json
+{ "mcpServers": { "zylora": { "command": "zy", "args": ["mcp"] } } }
+```
+
+Use `zy mcp --read-only` if the agent should look but not deploy or spend.
+
+**3. Install the skill (optional)**
+
+Copy [`skills/zylora`](https://github.com/zylora-dev/zylora-cli/tree/main/skills/zylora) into your agent's skills directory. It teaches the agent the deploy loop, the exit codes and when to stop.
+
+Create a key with the narrowest preset that does the job under **Settings, API keys**, and set a monthly spend cap under **Billing**. The agent can also read [`/llms.txt`](https://docs.zylora.dev/llms.txt) and [`/openapi.yaml`](https://docs.zylora.dev/openapi.yaml). More in [Coding agents](/docs/guides/agents).
+
+## Start here
 
 <Cards>
-  <Card title="Quickstart" href="/docs/getting-started/quickstart" description="Deploy your first function in 5 minutes" />
-  <Card title="Python SDK" href="/docs/sdk/python" description="Full Python SDK reference" />
-  <Card title="TypeScript SDK" href="/docs/sdk/typescript" description="Full TypeScript SDK reference" />
-  <Card title="CLI Reference" href="/docs/cli" description="All CLI commands with examples" />
+  <Card title="Quickstart" href="/docs/getting-started/quickstart" description="Deploy your first function in under 5 minutes." />
+  <Card title="Install the CLI and SDKs" href="/docs/getting-started/installation" description="The zy CLI, the Python SDK and the TypeScript SDK." />
+  <Card title="Templates" href="/docs/guides/templates" description="Start from a working project instead of an empty folder." />
+  <Card title="Which mode should I use?" href="/docs/guides/which-mode" description="Function, container or Dockerfile: pick the one that matches what you deploy." />
+</Cards>
+
+## Build
+
+<Cards>
+  <Card title="Deploy your first GPU function" href="/docs/guides/deploy-function" description="Build, deploy and invoke, step by step." />
+  <Card title="Run llama.cpp" href="/docs/guides/run-llama-cpp" description="Serve a GGUF model with the official image. No Dockerfile, no build." />
+  <Card title="Your own models" href="/docs/guides/models" description="Upload model files once and find them in /models." />
+  <Card title="Coding agents" href="/docs/guides/agents" description="Let an AI coding agent deploy and call your functions safely." />
+</Cards>
+
+## Understand
+
+<Cards>
+  <Card title="Pricing model" href="/docs/concepts/pricing" description="GPU time, credits and plans." />
+  <Card title="Scaling behavior" href="/docs/concepts/scaling" description="Cold starts, warm GPUs and concurrency." />
+  <Card title="GPU types" href="/docs/concepts/gpu-types" description="Specs, VRAM and use cases." />
+  <Card title="Errors and troubleshooting" href="/docs/guides/troubleshooting" description="What each error code means and what to do about it." />
+</Cards>
+
+## Reference
+
+<Cards>
+  <Card title="Python SDK" href="/docs/sdk/python" description="Client, invoke, stream, batch and error types." />
+  <Card title="TypeScript SDK" href="/docs/sdk/typescript" description="Client, invoke, stream, batch and errors." />
+  <Card title="CLI" href="/docs/cli" description="Every zy command, as shipped." />
+  <Card title="REST API" href="/docs/api" description="The OpenAPI 3.1 reference." />
 </Cards>
