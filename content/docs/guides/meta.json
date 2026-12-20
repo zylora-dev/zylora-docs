@@ -4,18 +4,18 @@
     "deploy-function",
     "templates",
     "which-mode",
+    "custom-docker",
     "run-llama-cpp",
     "private-registry",
     "regions",
-    "referrals",
     "models",
+    "model-versioning",
     "streaming-llm",
     "batch-processing",
-    "custom-docker",
-    "model-versioning",
-    "ci-cd",
     "monitoring",
+    "ci-cd",
     "agents",
-    "troubleshooting"
+    "troubleshooting",
+    "referrals"
   ]
 }

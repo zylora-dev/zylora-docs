@@ -1,4 +1,33 @@
 {
   "title": "Zylora",
-  "pages": ["index", "getting-started", "guides", "sdk", "api", "cli", "concepts"]
+  "pages": [
+    "index",
+    "---Get started---",
+    "...getting-started",
+    "---Deploy---",
+    "guides/deploy-function",
+    "guides/templates",
+    "guides/which-mode",
+    "guides/custom-docker",
+    "guides/run-llama-cpp",
+    "guides/private-registry",
+    "guides/regions",
+    "---Models and runs---",
+    "guides/models",
+    "guides/model-versioning",
+    "guides/streaming-llm",
+    "guides/batch-processing",
+    "---Operate---",
+    "guides/monitoring",
+    "guides/ci-cd",
+    "guides/agents",
+    "guides/troubleshooting",
+    "guides/referrals",
+    "---Concepts---",
+    "...concepts",
+    "---Reference---",
+    "...sdk",
+    "api/index",
+    "cli/index"
+  ]
 }
