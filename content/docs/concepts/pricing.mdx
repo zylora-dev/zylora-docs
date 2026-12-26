@@ -35,7 +35,7 @@ Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 | | Free | Hacker | Team | Enterprise |
 |---|---|---|---|---|
 | Price | $0 | $19/month | $99/seat/month | Custom |
-| GPU credits | $5/month | $19/month included | $99/seat/month included | Custom |
+| GPU credits | $5, once | $19/month included | $99/seat/month included | Custom |
 | Functions | Up to 3 | Up to 25 | Up to 100 | Unlimited |
 | GPUs | L4 | + T4, L40S, RTX 4090 | + A100, H100 | All |
 | Longest run | 5 min | 30 min | 60 min | 60 min |
@@ -50,8 +50,8 @@ Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 ## Credits
 
 - Credits are deducted per invocation for the GPU seconds it ran
-- Free GPU time may ask you to verify a card or UPI first, from the banner in the dashboard. Nothing is charged, and it is not asked of accounts that have bought credit or are on a paid plan. Until then a run is refused with a `verification_required` error
-- Free plan credits are topped up to $5 at the start of each month. They do not stack
+- Free GPU time asks you to verify a card or UPI first, from the balance or banner in the dashboard. Nothing is charged, and it is not asked of accounts that have bought credit or are on a paid plan. Until then a run is refused with a `verification_required` error
+- The $5 of free credit is given once, when you verify a card or UPI. It is not renewed, and one payment method can claim it once. Referrals add more: see [Referrals](/docs/guides/referrals)
 - Free plan daily limits reset at 00:00 UTC. When you reach one, the run is refused with a `tier_limit` error that names the limit; upgrade to Hacker to remove them
 - You can add credits at any time from the Billing page in the dashboard
 - Warm capacity (`min_instances`) is billed per minute while it is held. Runs on it are not charged again for the same time
