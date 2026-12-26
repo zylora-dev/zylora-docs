@@ -1,0 +1,36 @@
+---
+title: Account suspension
+description: What happens when an account is suspended, and how to appeal
+---
+
+An account can be suspended for breaking the [Acceptable Use Policy](https://zylora.dev/legal/acceptable-use),
+for example by mining cryptocurrency. Automated checks can flag an account; a person decides.
+
+## What stops
+
+- Functions do not run. Running GPUs are stopped and waiting runs are cancelled.
+- Every API key request is refused, so the CLI, SDKs and your applications get an error.
+- Nothing can be created, changed or deleted.
+- Reservations are not renewed and monthly free credit is not added.
+
+You can still sign in to the dashboard and read your data. Your credit balance is kept.
+
+## The error you will see
+
+```json
+{
+  "error": {
+    "code": "account_suspended",
+    "message": "Your account is suspended. Reason: … You can appeal at https://app.zylora.dev/account/status",
+    "request_id": "…"
+  }
+}
+```
+
+It has HTTP status `403`. Retrying will not help.
+
+## How to appeal
+
+Open [Account status](https://app.zylora.dev/account/status) in the dashboard and explain what your code does.
+You can send one appeal. A person reviews it and you get an email with the decision. If it is accepted,
+your account works again with your functions and credit as you left them.
