@@ -60,4 +60,4 @@ Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 Set a monthly cap for your account in the dashboard under **Billing**. It covers runs, warm capacity and reservations, and resets on the 1st (UTC).
 Before a run starts, its worst-case cost (the full timeout) is held against both your credits and the cap; if either is short the run is refused
 with `insufficient_credits` or `spend_cap_reached` and nothing is started. When the run finishes, only what it used is charged. Runs that fail
-because of the platform give the held amount back.
+because of the platform give the held amount back. Runs where your code raises an error or reaches its time limit are charged for the time your code ran. A timed-out run is not run again.
