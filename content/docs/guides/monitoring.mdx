@@ -16,6 +16,17 @@ description: See what a function is doing, how much of its GPU it uses, and chan
 | Deploy failed | No version is active because the build failed |
 | Not deployed | Nothing has been deployed yet |
 
+## Results and printed output
+
+Open a completed run in **Logs** to see what it returned and what your code printed. You can copy or download the result, and pictures and audio are shown as such.
+
+- Kept **7 days** on Free and **30 days** on paid plans, then deleted
+- A result larger than 256 KB is not saved; the caller still receives it. The newest 64 KB of printed output is kept
+- **Delete saved result** removes one run's result and output
+- To stop saving for a function, turn off **Saved results** in its Settings. The result of an async run is then held for 24 hours so you can collect it
+- Runs made before 27 December 2026 have no saved result, except async runs. Batch (`map`) calls are not listed in Logs
+- Container-mode functions have a saved result but no printed output
+
 ## Resource use
 
 A function's **Overview** shows GPU load and GPU memory, and the CPU and memory of the machine, for the last hour up to 90 days. Figures are collected every 30 seconds while a GPU is up, so a gap means no GPU was running. Detailed points are kept for 7 days and hourly ones for 90.
