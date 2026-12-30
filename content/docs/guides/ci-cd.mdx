@@ -46,8 +46,7 @@ Other platforms have their own file on the [releases page](https://github.com/zy
 deploy:
   stage: deploy
   script:
-    - curl -sSL -o zy.tar.gz "https://github.com/zylora-dev/zylora-cli/releases/download/v0.1.1/zy-0.1.1-x86_64-unknown-linux-gnu.tar.gz"
-    - tar -xzf zy.tar.gz && mv zy /usr/local/bin/
+    - curl -fsSL https://zylora.dev/install.sh | ZY_INSTALL_DIR=/usr/local/bin sh
     - zy deploy --yes
   variables:
     ZYLORA_API_KEY: $ZYLORA_API_KEY
