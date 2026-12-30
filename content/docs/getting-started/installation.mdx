@@ -7,13 +7,19 @@ description: Install the Zylora CLI, Python SDK, and TypeScript SDK.
 
 The Zylora CLI is the primary way to deploy and manage functions.
 
-```bash
-# Download a binary from https://github.com/zylora-dev/zylora-cli/releases, or build it:
-cargo install --git https://github.com/zylora-dev/zylora-cli --bin zy
+macOS and Linux:
 
-# Verify
-zy --version
+```bash
+curl -fsSL https://zylora.dev/install.sh | sh
 ```
+
+Windows (PowerShell):
+
+```powershell
+irm https://zylora.dev/install.ps1 | iex
+```
+
+Check it with `zy --version`. You can also download a binary from the [releases page](https://github.com/zylora-dev/zylora-cli/releases), or, with Rust installed, run `cargo install zy-cli`.
 
 > The Python package `zylora` does not install the CLI binary.
 

@@ -7,13 +7,20 @@ description: Deploy your first GPU function in under 5 minutes.
 
 - Python 3.10+
 - A free Zylora account - [sign up at zylora.dev](https://zylora.dev)
+- A card or UPI to run on the free plan. [Verify it in the dashboard](https://app.zylora.dev/billing?verify=1) - nothing is charged, and a new account gets $5 of GPU credit once. You can create and deploy without it, but running is refused.
 
 ## 1. Install the CLI
 
-Download the `zy` binary for your system from the [releases page](https://github.com/zylora-dev/zylora-cli/releases), or build it:
+macOS and Linux:
 
 ```bash
-cargo install --git https://github.com/zylora-dev/zylora-cli --bin zy
+curl -fsSL https://zylora.dev/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://zylora.dev/install.ps1 | iex
 ```
 
 > `pip install zylora` installs the Python SDK only, not the CLI.
