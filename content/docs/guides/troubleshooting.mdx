@@ -55,5 +55,6 @@ to keep a GPU warm.
 zy doctor                    # checks login, zylora.toml, entry point and plan limits
 zy logs my-function          # recent runs with status, duration and error message
 zy logs my-function -f       # keep watching
-zy logs my-function --build  # the newest deployment's build output
+zy logs my-function --run ID # one run: output, error and what it printed
+zy logs my-function --build  # build output (Dockerfile deployments)
 ```

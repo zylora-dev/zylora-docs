@@ -41,6 +41,11 @@ Arguments come from the JSON you send; the return value comes back as JSON.
 | `timeout_seconds` | `300` | Longest run (Free 300, Hacker 1800, Team 3600) |
 | `min_instances` | `0` | GPUs kept warm (paid plans) |
 | `max_instances` | `10` | Most GPUs at once |
+| `secrets` | all | Names of the secrets the function reads (`zy secrets set`). They arrive as environment variables |
+| `requirements_file` | `requirements.txt` | The file to install packages from |
+
+Functions run on Python 3.12. For another version, use a [Dockerfile](/docs/guides/custom-docker). A `[defaults]` table applies `gpu_type`,
+`runtime`, `timeout_seconds`, `min_instances` and `max_instances` to every function that does not set them. These settings need `zy` 0.8.0 or newer.
 
 Add an example request and the dashboard shows it, ready to send, with code samples for calling your function:
 
@@ -79,8 +84,8 @@ The first run starts a GPU and takes about a minute. See [Scaling](/docs/concept
 ## Step 5: Look at what happened
 
 ```bash
-zy logs transcribe          # recent runs with status, duration and errors
-zy logs transcribe --build  # the newest deployment's build output
+zy logs transcribe              # recent runs with status, duration and errors
+zy logs transcribe --run <id>   # one run: output, error and what it printed
 ```
 
 See [Errors and troubleshooting](/docs/guides/troubleshooting) if a run fails.
