@@ -33,7 +33,7 @@ Run `zy --help` or `zy <command> --help` for the full text of any command.
 
 | Variable | Description |
 |---|---|
-| `ZYLORA_API_KEY` or `ZYLORA_TOKEN` | Credentials, instead of `zy login` (CI) |
+| `ZYLORA_TOKEN`, then `ZYLORA_API_KEY` | Credentials, instead of `zy login` (CI). The first one set is used |
 | `ZYLORA_API_URL` | API base URL |
 
 ## Scripts and exit codes
@@ -54,7 +54,7 @@ With `--output json` or `yaml`, results go to stdout as data, progress goes to s
 | 8 | Your function, build or container failed |
 | 9 | Could not reach the API |
 
-Exit codes and the JSON error form need `zy` 0.4.0 or newer.
+Exit codes and the JSON error form need `zy` 0.4.0 or newer. From 0.8.0, `zy jobs get` of a failed run exits 8 and `zy api` uses the same codes as other commands.
 
 ---
 
@@ -105,6 +105,9 @@ Uploads the project and waits until the deployment is active (or prints why it f
 zy deploy [--function <name>] [--gpu <gpu>] [--timeout <seconds>] [--min-instances <n>]
 ```
 
+`--function` is required when `zylora.toml` has more than one function. The project folder is the one holding `zylora.toml`, wherever in it you
+run the command. `.zyloraignore` follows `.gitignore` rules (`zy` 0.8.0).
+
 ### `zy invoke`
 
 ```bash
@@ -120,9 +123,11 @@ Recent runs of a function: status, duration, cold start and the error message of
 
 ```bash
 zy logs <function> [-f|--follow] [--since 1h] [--level error] [--build]
+zy logs <function> --run <id>
 ```
 
-`--build` shows the newest deployment's build output instead.
+`--run` shows one run in full: its output, error and what it printed (`zy` 0.8.0). `--build` shows the newest deployment's build output instead;
+only Dockerfile deployments have any.
 
 ## Manage functions and versions
 
@@ -163,7 +168,13 @@ With `--output json`, list commands print the API's own objects with every field
 zy secrets set HF_TOKEN hf_...   # or leave the value out to type or pipe it
 zy secrets list          # names only; values are never shown
 zy secrets delete HF_TOKEN
+```
 
+A secret is an environment variable in your runs, so its name is letters, digits and underscores, and not `ZY_...`. Function and Dockerfile
+deployments read all your secrets unless `secrets = ["HF_TOKEN"]` in `zylora.toml` narrows that. Container deployments run someone else's
+image, so they read only the listed ones. A running instance keeps the values it started with.
+
+```bash
 zy registry add my-ghcr --host ghcr.io --username me   # login for a private image; the token is prompted for
 zy registry list
 zy registry rotate my-ghcr
@@ -203,6 +214,6 @@ Reservations are for the Hacker and Team plans. When the capacity cannot be guar
 | `zy models list` / `zy models versions <name>` | What is stored, and each version's share of runs |
 | `zy models promote <name>:v<n> [--traffic 1-100]` | Give a version a share of new runs |
 | `zy models download <name>:v<n> [--dir <path>]` | Fetch a version's files |
-| `zy models delete <name>` | Delete a model (needs `zy login`) |
+| `zy models delete <name>` | Delete a model (`zy login` or a full-access API key) |
 
 Needs `zy` 0.4.1 or newer. See [Your own models](/docs/guides/models).
