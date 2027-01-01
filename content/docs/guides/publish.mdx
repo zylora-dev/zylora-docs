@@ -1,0 +1,121 @@
+---
+title: Publish a function as an API
+description: Turn a deployed GPU function into a web API and an MCP tool that others can call, and call APIs that others published.
+---
+
+Zylora Publish turns a deployed function into a listing with an address like `yourname/transcribe`. One publish gives it an
+HTTP endpoint, an OpenAPI document and an MCP tool for AI agents.
+
+> Publishing opens in stages. Today there is a [waitlist](https://zylora.dev/publish/): until your account is invited, the
+> requests on this page answer "not found". Charging your own price and withdrawing earnings are not open yet.
+
+## Publish
+
+Deploy the function first, then describe the listing in a JSON file:
+
+```json
+{
+  "function": "transcribe",
+  "name": "transcribe",
+  "title": "Transcription with speaker labels",
+  "summary": "Turns a recording into text with speaker labels.",
+  "category": "speech",
+  "input_schema": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string" } } },
+  "output_schema": { "type": "object", "required": ["text"], "properties": { "text": { "type": "string" } } },
+  "example_input": { "url": "https://example.com/meeting.wav" },
+  "model_name": "whisper-large-v3-turbo",
+  "model_licence": "MIT",
+  "licence_confirmed": true
+}
+```
+
+```bash
+zy publish submit listing.json
+zy publish list
+```
+
+Publishing runs your example once. You pay for that run's GPU time. The output must match your output schema, and the
+version then goes to review.
+
+A published version is a fixed copy. Deploying the function again does not change the listing; publish again to do that.
+
+Categories are `speech`, `documents`, `images`, `video`, `text`, `embeddings`, `data` and `other`. Your handler receives the
+input object and must return an object that fits the output schema. Read the
+[creator agreement](https://zylora.dev/creator-agreement/) for what may not be published.
+
+## Call
+
+Make an API key with the **Call published APIs** scope in the dashboard, and set its monthly cap.
+
+```bash
+curl -X POST https://api.zylora.dev/v1/run/yourname/transcribe/sync \
+  -H "Authorization: Bearer $ZYLORA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com/meeting.wav"}'
+```
+
+```bash
+zy publish call yourname/transcribe --input '{"url": "https://example.com/meeting.wav"}'
+```
+
+```python
+job = zy.listings.call("yourname/transcribe", {"url": "https://example.com/meeting.wav"})
+print(job.status, job.output)
+```
+
+```ts
+const job = await zy.listings.call("yourname/transcribe", { url: "https://example.com/meeting.wav" });
+```
+
+| Request | What it does |
+|---|---|
+| `POST /v1/run/{creator}/{name}` | Queue a call and return a job id |
+| `POST /v1/run/{creator}/{name}/sync` | Queue and wait. A long run comes back still `running` |
+| `GET /v1/run/jobs/{id}` | State, output and price of a call |
+| `DELETE /v1/run/jobs/{id}` | Cancel a call that has not started |
+| `POST /v1/run/uploads` | A place to upload a file that a call can read |
+| `GET /v1/run/callback-secret` | The key that signs callbacks to you |
+
+Optional headers:
+
+- `Idempotency-Key` returns the first job when you send the same call again.
+- `X-Max-Price-Micros` refuses a call that could cost more, in millionths of a dollar.
+- `X-Callback-Url` is an `https` address that receives the finished job. Check `x-zylora-signature`, which is `sha256=`
+  followed by the HMAC-SHA256 of the body with your callback secret.
+
+### What you pay
+
+The highest possible price is held from your credit when you call, and you are charged what the run actually used. A call
+that fails is not charged. Results are kept for 7 days. The publisher's code receives what you send.
+
+## Use it from an agent
+
+Each listing is an MCP server at `https://api.zylora.dev/mcp/{creator}/{name}`:
+
+```json
+{
+  "mcpServers": {
+    "transcribe": {
+      "url": "https://api.zylora.dev/mcp/yourname/transcribe",
+      "headers": { "Authorization": "Bearer YOUR_ZYLORA_API_KEY" }
+    }
+  }
+}
+```
+
+`https://api.zylora.dev/mcp` has tools to search listings and call them.
+
+## Cold starts and warm GPUs
+
+A listing's GPU sleeps when nobody calls, so the first call after a quiet spell waits for it to start. As the publisher you
+can change that:
+
+| Policy | What happens | Who pays |
+|---|---|---|
+| `sleep` | The default | Nobody while idle |
+| `adaptive` | Waits longer for the next call while recent calls cover it | Nobody extra |
+| `boost` | Keeps one GPU running for some hours | You, for the time it runs |
+
+```bash
+zy publish warm transcribe boost --hours 2
+```

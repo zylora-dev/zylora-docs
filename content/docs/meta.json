@@ -9,6 +9,7 @@
     "guides/templates",
     "guides/which-mode",
     "guides/custom-docker",
+    "guides/publish",
     "guides/run-llama-cpp",
     "guides/private-registry",
     "guides/regions",
