@@ -5,6 +5,7 @@
     "templates",
     "which-mode",
     "custom-docker",
+    "publish",
     "run-llama-cpp",
     "private-registry",
     "regions",
