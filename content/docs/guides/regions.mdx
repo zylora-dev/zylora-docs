@@ -1,23 +1,26 @@
 ---
 title: Choose a region
-description: Run a function in the United States, Europe or Asia and Oceania, and decide what happens when that region is full.
+description: Run a function on a continent or in one country, and decide what happens when there is no GPU there.
 ---
 
 By default a function runs wherever there is a GPU: the cheapest one with capacity (**Automatic**). If you pay for a plan,
-or have bought credit, you can choose a region instead. Free accounts that never paid stay on Automatic.
+or have bought credit, you can choose a continent or a country instead. Free accounts that never paid stay on Automatic.
 
-| Region | Where |
-|---|---|
-| Automatic | Anywhere we have capacity |
-| United States | United States and Canada |
-| Europe | Several European countries |
-| Asia and Oceania | India, Japan and Australia |
+| Choice | Value | Countries |
+|---|---|---|
+| Automatic | `auto` | Anywhere there is a GPU |
+| North America | `us` | `usa` United States, `ca` Canada |
+| Europe | `eu` | `cz` Czechia, `fr` France, `is` Iceland, `nl` Netherlands, `no` Norway, `ro` Romania, `se` Sweden |
+| Asia-Pacific | `asia` | `au` Australia, `in` India, `jp` Japan |
+
+Not every country has every GPU, and stock changes through the day. The new-function page shows which countries have your
+GPU in stock now. Asia-Pacific has far less stock than the other two, mostly of the largest GPUs.
 
 ## Prefer or only
 
-- **Prefer this region** (the default). Zylora tries the region first. If it has no capacity, the run goes somewhere else
+- **Prefer this place** (the default). Zylora tries it first. If it has no capacity, the run goes somewhere else
   rather than fail.
-- **Only this region.** The function never leaves the region, for data residency. When the region has no capacity, the run
+- **Only this place.** The function never leaves it, for data residency. When there is no capacity there, the run
   fails with a 503 and is not billed.
 
 ## How to set it
@@ -27,6 +30,7 @@ In the dashboard, open **New function** (Placement) or a function's **Settings**
 ```bash
 zy functions region my-fn                          # show it
 zy functions region my-fn --set eu --mode only
+zy functions region my-fn --set ro                 # one country (zy 0.10.0 or newer)
 zy functions region my-fn --set auto
 ```
 
@@ -36,5 +40,5 @@ Through the API: `PUT /v1/functions/{id}/region` with `{"region": "eu", "region_
 
 - Stock in one region can be thinner than anywhere, especially for large GPUs. Use **Prefer** unless you must stay put.
 - Model files load from storage at cold start, so a region far from storage can start a little slower.
-- The price can differ by region. The new-function page shows the price of the GPU you pick.
+- A GPU costs the same everywhere.
 - Warm instances and reservations follow the function's region.
