@@ -17,16 +17,33 @@ A template is a complete project you can deploy as it is, then edit. Templates m
 
 ## From the dashboard
 
-Open **Templates**, pick one, adjust its settings and press **Deploy**. Or use **New function** to pick a template, GPU and region on one page.
+Open **New function**, search Hugging Face or pick a model or a starter, choose a GPU and press **Deploy**. **Templates** shows the same starting points with all their settings.
 
-Parameters such as `model` offer a short list of presets (for example Qwen, DeepSeek R1 distill, Phi and SmolLM for `vllm`), with the GPU memory each needs. Choose **Custom** to type any Hugging Face model id; the form warns when the GPU you picked is too small for a preset.
+Parameters such as `model` offer a short list of presets (for example Qwen, gpt-oss and Gemma for `vllm`), with the GPU memory each needs. You can also search for any other Hugging Face chat or embedding model; the page estimates the memory it needs and marks GPUs that are too small.
+
+## Gated models
+
+Some models, such as MedGemma, need you to accept their terms on Hugging Face first. Accept them there, then paste a
+[read-only token](https://huggingface.co/settings/tokens) on the new-function page. Zylora saves it as the secret
+`HF_TOKEN` and gives it to that deployment, which uses it on the GPU machine to download the model.
+
+With the CLI, save the secret once and list it in `zylora.toml`:
+
+```bash
+zy secrets set HF_TOKEN
+```
+
+```toml
+[functions.chat]
+secrets = ["HF_TOKEN"]
+```
 
 ## From the CLI
 
 ```bash
 zy templates list
 zy templates show vllm                         # GPUs and settings
-zy init --template vllm --name chat --set model=Qwen/Qwen2.5-1.5B-Instruct
+zy init --template vllm --name chat --set model=Qwen/Qwen3.5-4B
 cd chat && zy deploy
 zy invoke chat --input '{"messages": [{"role": "user", "content": "Say hello"}]}'
 ```
