@@ -10,12 +10,23 @@ description: Available GPU types on Zylora - specs, VRAM, and use cases.
 | `t4` | NVIDIA T4 | 16 GB | Embeddings, small models, light inference |
 | `l4` | NVIDIA L4 | 24 GB | Inference, image models |
 | `rtx4090` | NVIDIA RTX 4090 | 24 GB | Fast 7B-class inference |
+| `a40` | NVIDIA A40 | 48 GB | Cheapest 48 GB |
+| `rtx_a6000` | NVIDIA RTX A6000 | 48 GB | Inference that needs memory |
 | `l40s` | NVIDIA L40S | 48 GB | Large inference, fine-tuning |
 | `a100_40gb` | NVIDIA A100 40GB | 40 GB | Training, large models |
 | `a100_80gb` | NVIDIA A100 80GB | 80 GB | 70B-class models, heavy training |
-| `h100` | NVIDIA H100 80GB | 80 GB | Fastest inference, training |
+| `rtx_pro_6000` | NVIDIA RTX PRO 6000 | 96 GB | Video, large vision and language models |
+| `h100` | NVIDIA H100 | 80 GB | Fast inference, training |
+| `h200` | NVIDIA H200 | 141 GB | Long context, large models |
+| `b200` | NVIDIA B200 | 180 GB | The largest models on one GPU |
 
-Each function uses a single GPU. Slugs are case-insensitive. Which GPUs you can use depends on your plan: **Free** L4 only; **Hacker** adds T4, L40S and RTX 4090; **Team and Enterprise** add A100 and H100. A GPU outside your plan returns a `tier_limit` error. Per-second rates are on the [Pricing](/docs/concepts/pricing) page.
+Each function uses a single GPU. Slugs are case-insensitive. Which GPUs you can use depends on your plan: **Free** L4 only; every paid plan (**Hacker** and up) may use all of them. A GPU outside your plan returns a `tier_limit` error. Per-second rates are on the [Pricing](/docs/concepts/pricing) page.
+
+## GPUs that bill start-up
+
+On H100, H200 and B200, start-up time is billed too (up to 10 minutes per cold start), an idle GPU is released after 60 seconds, and a run needs enough credit for at least 15 minutes before it starts. These functions cannot be published as listings yet.
+
+RTX PRO 6000 and B200 are NVIDIA Blackwell cards: they need PyTorch 2.7 or newer (CUDA 12.8 or newer).
 
 ## Choosing a GPU
 
