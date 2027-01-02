@@ -5,7 +5,7 @@ description: How Zylora billing works - GPU-milliseconds, credits, and plans.
 
 ## How You're Billed
 
-Zylora charges for GPU time your function actually runs, from the moment it starts executing to the moment it returns. Time spent booting a GPU (a cold start) and idle time are not billed.
+Zylora charges for GPU time your function actually runs, from the moment it starts executing to the moment it returns. Time spent booting a GPU (a cold start) and idle time are not billed. The three largest GPUs are the exception: see below.
 
 Runs are billed in whole seconds, rounded up, with a minimum of 1 second (5 seconds on the Free plan). Money is counted in whole cents;
 the fraction of a cent left over from a run is carried to your next one, so a short run is not rounded up to a full cent.
@@ -21,12 +21,19 @@ All billing is in integer cents internally. Displayed as dollars in the dashboar
 | NVIDIA T4 | 16 GB | $0.000208 | $0.75 |
 | NVIDIA L4 | 24 GB | $0.000247 | $0.89 |
 | NVIDIA RTX 4090 | 24 GB | $0.000330 | $1.19 |
-| NVIDIA L40S | 48 GB | $0.000525 | $1.89 |
+| NVIDIA A40 | 48 GB | $0.000219 | $0.79 |
+| NVIDIA RTX A6000 | 48 GB | $0.000247 | $0.89 |
+| NVIDIA L40S | 48 GB | $0.000413 | $1.49 |
 | NVIDIA A100 40GB | 40 GB | $0.000636 | $2.29 |
 | NVIDIA A100 80GB | 80 GB | $0.000775 | $2.79 |
-| NVIDIA H100 | 80 GB | $0.001525 | $5.49 |
+| NVIDIA RTX PRO 6000 | 96 GB | $0.000969 | $3.49 |
+| NVIDIA H100 | 80 GB | $0.001386 | $4.99 |
+| NVIDIA H200 | 141 GB | $0.001802 | $6.49 |
+| NVIDIA B200 | 180 GB | $0.003052 | $10.99 |
 
-Team plans get a 10% discount on these rates. Enterprise starts at 15%.
+Team plans get a 10% discount on these rates. Enterprise starts at 15%. No discount takes H100 below $4.39 an hour.
+
+On H100, H200 and B200, start-up time is billed too (up to 10 minutes per cold start), an idle GPU is released after 60 seconds, and a run needs enough credit for at least 15 minutes before it starts. These functions cannot be published as listings yet.
 
 Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 
@@ -37,7 +44,7 @@ Full pricing at [zylora.dev/gpu-pricing](https://zylora.dev/gpu-pricing).
 | Price | $0 | $19/month | $99/seat/month | Custom |
 | GPU credits | $5, once | $19/month included | $99/seat/month included | Custom |
 | Functions | Up to 3 | Up to 25 | Up to 100 | Unlimited |
-| GPUs | L4 | + T4, L40S, RTX 4090 | + A100, H100 | All |
+| GPUs | L4 | All | All | All |
 | Longest run | 5 min | 30 min | 60 min | 60 min |
 | Simultaneous runs | 1 | 5 | 20 | 100 |
 | Daily limits | 300 runs, 25 cold starts, 1 h of GPU time | None | None | None |
